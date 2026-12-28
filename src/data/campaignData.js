@@ -363,11 +363,14 @@ export const campaignUpdates = {
   ],
 };
 
+const OFFICIAL_EMAIL = 'senmburunjoroge@gmail.com';
+
 export const contactInfo = {
   eyebrow: 'Get in Touch',
   heading: 'Connect & Share With the Campaign',
   intro:
-    'Follow and share the official campaign handle and hashtags listed in the Murang’a Transformation Manifesto. Official phone, email, and office details will be added once confirmed.',
+    'Follow and share the official campaign handle and hashtags listed in the Murang’a Transformation Manifesto. Official phone and office details will be added once confirmed.',
+  email: OFFICIAL_EMAIL,
   channels: [
     {
       id: 'handle',
@@ -388,10 +391,10 @@ export const contactInfo = {
     {
       id: 'email',
       label: 'Official Email',
-      value: 'Official email address to be announced',
-      href: null,
+      value: OFFICIAL_EMAIL,
+      href: `mailto:${OFFICIAL_EMAIL}`,
       icon: 'Mail',
-      isVerified: false,
+      isVerified: true,
     },
     {
       id: 'office',

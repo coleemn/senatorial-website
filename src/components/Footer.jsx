@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUp } from 'lucide-react';
+import { ArrowUp, Mail } from 'lucide-react';
 import DcpLogo from './DcpLogo';
 import SocialIcon from './SocialIcon';
 import { candidate, contactInfo, navigationLinks } from '../data/campaignData';
@@ -37,6 +37,14 @@ export default function Footer() {
                 </a>
               ))}
             </div>
+            <a
+              href={`mailto:${contactInfo.email}`}
+              className="footer-email"
+              aria-label={`Email ${candidate.fullName} at ${contactInfo.email}`}
+            >
+              <Mail size={16} aria-hidden="true" />
+              <span>{contactInfo.email}</span>
+            </a>
           </div>
 
           <div>

@@ -1513,6 +1513,10 @@ button {
   flex-shrink: 0;
 }
 
+.contact-card > div {
+  min-width: 0;
+}
+
 .contact-card__label {
   font-size: 0.78rem;
   font-weight: 700;
@@ -1526,6 +1530,18 @@ button {
   font-size: 0.98rem;
   font-weight: 600;
   color: var(--navy-900);
+  overflow-wrap: anywhere;
+}
+
+a.contact-card__value {
+  transition: color 0.2s var(--ease);
+}
+
+a.contact-card__value:hover,
+a.contact-card__value:focus-visible {
+  color: var(--forest-700);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .contact-card__value--pending {
@@ -1696,6 +1712,27 @@ button {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.footer-email {
+  margin-top: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
+  color: rgba(255, 255, 255, 0.8);
+  overflow-wrap: anywhere;
+  transition: color 0.2s var(--ease);
+}
+
+.footer-email svg {
+  color: var(--gold-400);
+  flex-shrink: 0;
+}
+
+.footer-email:hover,
+.footer-email:focus-visible {
+  color: var(--gold-400);
 }
 
 .footer-social-btn {
