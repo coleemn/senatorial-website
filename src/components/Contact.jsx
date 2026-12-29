@@ -63,7 +63,7 @@ export default function Contact() {
                 </p>
               </div>
 
-              <div className="hashtags-list" aria-label="Official campaign hashtags">
+              <div className="hashtags-list" aria-label="Official campaign hashtag">
                 {candidate.hashtags.map((tag) => (
                   <span key={tag} className="hashtag-pill">
                     <Hash size={12} aria-hidden="true" />

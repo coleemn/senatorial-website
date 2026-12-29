@@ -1,9 +1,13 @@
 import React, { useState } from 'react';
-import { ArrowDownRight, Download, GraduationCap, MapPin, Shield } from 'lucide-react';
+import { ArrowDownRight, Download, GraduationCap, Heart, MapPin, Shield } from 'lucide-react';
 import { candidate } from '../data/campaignData';
+import { useVideos } from '../context/VideoContext';
+import VideoPlayer from './VideoPlayer';
 
 export default function Hero() {
   const [imageError, setImageError] = useState(false);
+  const { getVideosBySection } = useVideos();
+  const heroVideos = getVideosBySection('hero');
 
   /*
    * OFFICIAL CANDIDATE PHOTOGRAPH
@@ -17,7 +21,7 @@ export default function Hero() {
   const showPortraitImage = candidate.portraitAvailable && !imageError;
 
   return (
-    <section id="home" className="hero" aria-label="Campaign introduction">
+    <section id="home" className="hero" aria-label="Candidate introduction">
       <div className="hero__pattern" aria-hidden="true" />
       <div className="container">
         <div className="hero__grid">
@@ -25,7 +29,7 @@ export default function Hero() {
             <div className="hero__badge">
               <span className="hero__badge-dot" aria-hidden="true" />
               <span>
-                {candidate.partyShort} &bull; {candidate.partyMotto}
+                {candidate.county} &bull; Official Personal Profile
               </span>
             </div>
 
@@ -33,14 +37,19 @@ export default function Hero() {
             <h1 className="hero__name">{candidate.fullName}</h1>
             <p className="hero__role">{candidate.role}</p>
             <p className="hero__statement">{candidate.tagline}</p>
+            <p className="hero__bio">{candidate.personalBio}</p>
 
             <div className="hero__actions">
               <a href="#manifesto" className="btn btn--gold">
                 <span>Explore the Manifesto</span>
                 <ArrowDownRight size={18} aria-hidden="true" />
               </a>
+              <a href="#support" className="btn btn--outline-light">
+                <Heart size={16} aria-hidden="true" />
+                <span>Support Campaign</span>
+              </a>
               <a href="#download-manifesto" className="btn btn--outline-light">
-                <Download size={18} aria-hidden="true" />
+                <Download size={16} aria-hidden="true" />
                 <span>Download PDF</span>
               </a>
             </div>
@@ -125,11 +134,21 @@ export default function Hero() {
           </div>
         </div>
 
+        {heroVideos.length > 0 && (
+          <div className="hero__video-block" aria-label="Candidate introduction video">
+            <div className="hero__video-grid">
+              {heroVideos.slice(0, 2).map((video) => (
+                <VideoPlayer key={video.id} video={video} compact />
+              ))}
+            </div>
+          </div>
+        )}
+
         <div className="hero__strip">
           <span className="hero__strip-brand">
-            {candidate.partyShort} / {candidate.partyMotto}
+            {candidate.values.join(' • ')}
           </span>
-          <span>Murang&apos;a Transformation Manifesto &bull; Six-Pillar County Agenda</span>
+          <span>{candidate.manifestoQuote}</span>
         </div>
       </div>
     </section>

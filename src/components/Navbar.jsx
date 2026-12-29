@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronRight, Download, Menu, X } from 'lucide-react';
-import DcpLogo from './DcpLogo';
-import { navigationLinks } from '../data/campaignData';
+import { ChevronRight, Heart, Menu, X } from 'lucide-react';
+import { candidate, navigationLinks } from '../data/campaignData';
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -59,11 +58,23 @@ export default function Navbar() {
       <div className="container site-header__bar">
         <a
           href="#home"
-          className="brand-link"
+          className="brand-link personal-brand"
           aria-label="Robert Mburu Njoroge — Back to Home"
           onClick={() => handleLinkClick('#home')}
         >
-          <DcpLogo variant="light" compact />
+          <span className="personal-brand__monogram" aria-hidden="true">
+            <img
+              src={candidate.iconPath}
+              alt=""
+              width={42}
+              height={42}
+              className="personal-brand__avatar"
+            />
+          </span>
+          <span className="personal-brand__text">
+            <span className="personal-brand__name">{candidate.fullName}</span>
+            <span className="personal-brand__role">Murang&apos;a Senate 2027</span>
+          </span>
         </a>
 
         <nav className="nav-desktop" aria-label="Primary navigation">
@@ -78,9 +89,9 @@ export default function Navbar() {
               {link.label}
             </a>
           ))}
-          <a href="#download-manifesto" className="btn btn--forest nav-cta">
-            <Download size={16} aria-hidden="true" />
-            <span>Manifesto PDF</span>
+          <a href="#support" className="btn btn--forest nav-cta">
+            <Heart size={15} aria-hidden="true" />
+            <span>Contribute</span>
           </a>
         </nav>
 
@@ -118,13 +129,13 @@ export default function Navbar() {
             ))}
             <li>
               <a
-                href="#download-manifesto"
+                href="#support"
                 tabIndex={menuOpen ? 0 : -1}
                 className="btn btn--gold nav-mobile__cta"
                 onClick={() => setMenuOpen(false)}
               >
-                <Download size={16} aria-hidden="true" />
-                <span>Download Manifesto</span>
+                <Heart size={16} aria-hidden="true" />
+                <span>Support the Campaign</span>
               </a>
             </li>
           </ul>

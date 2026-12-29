@@ -10,6 +10,7 @@
 export const candidate = {
   fullName: 'Robert Mburu Njoroge',
   firstName: 'Robert',
+  initials: 'MN',
   role: "Murang'a Senatorial Candidate 2027",
   county: "Murang'a County",
   slogan: "Murang'a Mbere!",
@@ -18,21 +19,18 @@ export const candidate = {
   manifestoQuote:
     'A new standard of Senate leadership built on transparency, accountability, and service.',
   tagline: "Accountability. Opportunity. A Stronger Murang'a.",
+  personalBio:
+    "A global development and public health professional with over 20 years of experience designing, managing, and advising on large-scale programs across food security, health systems, rural livelihoods, and WASH — bringing disciplined, evidence-based leadership to Murang'a County.",
   closingMotto:
     'Together for Agricultural Prosperity, Fiscal Transparency & Universal Healthcare',
   values: ['Our People', 'Our Land', 'Our Future'],
   partyShort: 'DCP',
   partyMotto: 'SKIZA WAKENYA',
   socialHandle: 'senmburunjoroge',
-  hashtags: [
-    '#SkizaWakenya',
-    '#MburuNjorogeForSenator2027',
-    '#MurangaMbere',
-    '#EvidenceBasedLeadership',
-    '#MburuNjoroge',
-  ],
+  hashtags: ['#MburuNjorogeForSenator2027'],
   // Official candidate photograph extracted verbatim from page 2 of the manifesto PDF.
   portraitPath: '/images/mburu-njoroge-portrait.jpg',
+  iconPath: '/images/mburu-njoroge-icon.jpg',
   portraitAvailable: true,
   portraitAlt: "Official portrait of Robert Mburu Njoroge, Murang'a Senatorial Candidate 2027",
 };
@@ -41,8 +39,9 @@ export const navigationLinks = [
   { label: 'Home', href: '#home' },
   { label: 'About', href: '#about' },
   { label: 'Manifesto', href: '#manifesto' },
+  { label: 'Videos', href: '#videos' },
   { label: 'Priorities', href: '#priorities' },
-  { label: 'Updates', href: '#updates' },
+  { label: 'Support', href: '#support' },
   { label: 'Contact', href: '#contact' },
 ];
 
@@ -53,6 +52,12 @@ export const aboutProfile = {
   corePhilosophy: {
     label: 'Core Philosophy',
     statement: 'Evidence-Based Legislation, Fiscal Discipline, and Measurable Oversight',
+  },
+  politicalAffiliation: {
+    label: 'Political Affiliation',
+    partyName: 'DCP — SKIZA WAKENYA',
+    description:
+      "Contesting the 2027 Murang'a County Senatorial seat under the DCP / SKIZA WAKENYA banner, uniting listening-based public participation with disciplined, evidence-based oversight.",
   },
   inefficiencies: [
     'Fragmented agricultural value chains',
@@ -369,7 +374,7 @@ export const contactInfo = {
   eyebrow: 'Get in Touch',
   heading: 'Connect & Share With the Campaign',
   intro:
-    'Follow and share the official campaign handle and hashtags listed in the Murang’a Transformation Manifesto. Official phone and office details will be added once confirmed.',
+    'Follow and share the official campaign handle and hashtag listed in the Murang’a Transformation Manifesto. Official phone and office details will be added once confirmed.',
   email: OFFICIAL_EMAIL,
   channels: [
     {

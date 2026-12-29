@@ -1,9 +1,14 @@
 import React from 'react';
 import { Calendar, Megaphone } from 'lucide-react';
 import Reveal from './Reveal';
+import VideoPlayer from './VideoPlayer';
+import { useVideos } from '../context/VideoContext';
 import { campaignUpdates } from '../data/campaignData';
 
 export default function Updates() {
+  const { getVideosBySection } = useVideos();
+  const updateVideos = getVideosBySection('updates');
+
   return (
     <section id="updates" className="section" aria-labelledby="updates-heading">
       <div className="container">
@@ -39,6 +44,17 @@ export default function Updates() {
             </Reveal>
           ))}
         </div>
+
+        {updateVideos.length > 0 && (
+          <div className="section-inline-videos">
+            <h3 className="section-inline-videos__title">Campaign Update Videos</h3>
+            <div className="videos-grid">
+              {updateVideos.map((video) => (
+                <VideoPlayer key={video.id} video={video} />
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

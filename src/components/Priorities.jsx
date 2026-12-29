@@ -2,9 +2,14 @@ import React from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import Icon from './Icon';
 import Reveal from './Reveal';
+import VideoPlayer from './VideoPlayer';
+import { useVideos } from '../context/VideoContext';
 import { candidate, keyPriorities } from '../data/campaignData';
 
 export default function Priorities() {
+  const { getVideosBySection } = useVideos();
+  const priorityVideos = getVideosBySection('priorities');
+
   return (
     <section
       id="priorities"
@@ -38,6 +43,17 @@ export default function Priorities() {
             </Reveal>
           ))}
         </div>
+
+        {priorityVideos.length > 0 && (
+          <div className="section-inline-videos section-inline-videos--dark">
+            <h3 className="section-inline-videos__title">Oversight &amp; Priorities Videos</h3>
+            <div className="videos-grid">
+              {priorityVideos.map((video) => (
+                <VideoPlayer key={video.id} video={video} compact />
+              ))}
+            </div>
+          </div>
+        )}
 
         <Reveal delay={120}>
           <div className="priorities-footnote" role="note">

@@ -1,10 +1,10 @@
 import React from 'react';
-import { ArrowUp, Mail } from 'lucide-react';
+import { ArrowUp, Mail, Settings } from 'lucide-react';
 import DcpLogo from './DcpLogo';
 import SocialIcon from './SocialIcon';
 import { candidate, contactInfo, navigationLinks } from '../data/campaignData';
 
-export default function Footer() {
+export default function Footer({ onOpenAdmin }) {
   const year = new Date().getFullYear();
 
   const scrollToTop = () => {
@@ -16,10 +16,24 @@ export default function Footer() {
       <div className="container">
         <div className="footer-grid">
           <div className="footer-brand">
-            <DcpLogo variant="dark" />
+            <div className="personal-brand personal-brand--footer">
+              <span className="personal-brand__monogram" aria-hidden="true">
+                <img
+                  src={candidate.iconPath}
+                  alt=""
+                  width={42}
+                  height={42}
+                  className="personal-brand__avatar"
+                />
+              </span>
+              <span className="personal-brand__text">
+                <span className="personal-brand__name">{candidate.fullName}</span>
+                <span className="personal-brand__role">{candidate.role}</span>
+              </span>
+            </div>
             <p>
-              Official campaign portal for <strong>{candidate.fullName}</strong>,{' '}
-              {candidate.role}.
+              Official personal profile and campaign portal for{' '}
+              <strong>{candidate.fullName}</strong>, {candidate.role}.
             </p>
             <p className="footer-slogan">&ldquo;{candidate.slogan}&rdquo;</p>
             <div className="footer-socials" aria-label="Official social media links">
@@ -60,23 +74,39 @@ export default function Footer() {
               <li>
                 <a href="#download-manifesto">Manifesto PDF</a>
               </li>
+              <li>
+                <a href="#updates">Updates</a>
+              </li>
             </ul>
           </div>
 
-          <div>
+          <div className="footer-affiliation-col">
             <h2 className="footer-heading" style={{ fontFamily: 'var(--font-sans)' }}>
-              Navigation
+              Political Affiliation
             </h2>
-            <button type="button" className="footer-top-btn" onClick={scrollToTop}>
-              <ArrowUp size={16} aria-hidden="true" />
-              <span>Back to top</span>
-            </button>
+            <DcpLogo variant="dark" compact />
+            <div className="footer-actions-stack">
+              <button type="button" className="footer-top-btn" onClick={scrollToTop}>
+                <ArrowUp size={16} aria-hidden="true" />
+                <span>Back to top</span>
+              </button>
+              {onOpenAdmin && (
+                <button
+                  type="button"
+                  className="footer-admin-link"
+                  onClick={onOpenAdmin}
+                >
+                  <Settings size={14} aria-hidden="true" />
+                  <span>Admin Login</span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
         <div className="footer-bottom">
           <span>
-            &copy; {year} {candidate.fullName} Campaign. All rights reserved.
+            &copy; {year} {candidate.fullName}. All rights reserved.
           </span>
           <span>{candidate.closingMotto}</span>
         </div>

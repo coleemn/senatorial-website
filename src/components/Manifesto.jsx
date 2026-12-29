@@ -1,15 +1,17 @@
 import React, { useState } from 'react';
-import { CheckCircle2, ChevronDown, FileText } from 'lucide-react';
+import { BookOpen, CheckCircle2, ChevronDown, FileText, PlayCircle } from 'lucide-react';
 import Icon from './Icon';
 import Reveal from './Reveal';
+import VideoPlayer from './VideoPlayer';
+import { useVideos } from '../context/VideoContext';
 import { manifestoPillars } from '../data/campaignData';
 
 export default function Manifesto() {
-  // Default all 6 pillars to expanded so every commitment is visible on the page at once
-  // while keeping expand/collapse toggles fully interactive.
-  const [expandedIds, setExpandedIds] = useState(() =>
-    manifestoPillars.map((pillar) => pillar.id)
-  );
+  // Initially collapsed to reduce vertical scrolling and give a clean, scannable overview.
+  const [expandedIds, setExpandedIds] = useState([]);
+  // Per-pillar view preference when videos exist: 'both' | 'video' | 'text'
+  const [viewModes, setViewModes] = useState({});
+  const { getVideosBySection } = useVideos();
 
   const togglePillar = (id) => {
     setExpandedIds((prev) =>
@@ -23,6 +25,10 @@ export default function Manifesto() {
 
   const collapseAll = () => {
     setExpandedIds([]);
+  };
+
+  const setPillarView = (id, mode) => {
+    setViewModes((prev) => ({ ...prev, [id]: mode }));
   };
 
   const allExpanded = expandedIds.length === manifestoPillars.length;
@@ -41,9 +47,8 @@ export default function Manifesto() {
               Murang&apos;a Transformation Manifesto
             </h2>
             <p className="section-lead">
-              Six core policy pillars anchored in practical representation, public accountability,
-              and inclusive development for Murang&apos;a County. Select any pillar below to expand
-              its commitments.
+              Click any pillar below to reveal its complete policy commitments and attached video
+              explanations. Collapse pillars anytime to keep reading focused.
             </p>
             <div className="gold-rule" aria-hidden="true" />
           </div>
@@ -52,7 +57,7 @@ export default function Manifesto() {
         <div className="manifesto-toolbar">
           <span className="manifesto-notice manifesto-notice--official">
             <FileText size={15} aria-hidden="true" />
-            <span>Official 8-Page Murang&apos;a Transformation Manifesto &bull; All 6 Pillars</span>
+            <span>Official 8-Page Murang&apos;a Transformation Manifesto &bull; 6 Pillars</span>
           </span>
           <div className="manifesto-actions">
             <button
@@ -65,72 +70,162 @@ export default function Manifesto() {
           </div>
         </div>
 
-        <div className="pillars-grid">
+        <div className="pillars-accordion" role="list">
           {manifestoPillars.map((pillar, index) => {
             const isOpen = expandedIds.includes(pillar.id);
             const panelId = `pillar-panel-${pillar.id}`;
-            const isWide = pillar.id === 'healthcare' || pillar.id === 'security';
+            const headerId = `pillar-header-${pillar.id}`;
+            const pillarVideos = getVideosBySection(`pillar:${pillar.id}`);
+            const hasVideos = pillarVideos.length > 0;
+            const currentMode = viewModes[pillar.id] || 'both';
+            const showVideo = hasVideos && (currentMode === 'both' || currentMode === 'video');
+            const showText = !hasVideos || currentMode === 'both' || currentMode === 'text';
 
             return (
-              <Reveal
-                key={pillar.id}
-                delay={(index % 3) * 60}
-                className={isWide ? 'pillar-reveal--wide' : ''}
-              >
+              <Reveal key={pillar.id} delay={(index % 3) * 45}>
                 <article
-                  className={`pillar-card pillar-card--${pillar.accent} ${isOpen ? 'pillar-card--open' : ''} ${isWide ? 'pillar-card--wide' : ''}`}
+                  role="listitem"
+                  className={`accordion-item accordion-item--${pillar.accent} ${
+                    isOpen ? 'accordion-item--open' : ''
+                  }`}
                 >
-                  <div className="pillar-card__topbar" aria-hidden="true" />
-                  <div className="pillar-card__body">
-                    <div className="pillar-card__header">
-                      <span className="pillar-card__icon">
-                        <Icon name={pillar.icon} size={24} />
+                  <div className="accordion-item__accent" aria-hidden="true" />
+
+                  <button
+                    id={headerId}
+                    type="button"
+                    className="accordion-trigger"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => togglePillar(pillar.id)}
+                  >
+                    <span className="accordion-trigger__icon-wrap">
+                      <span className="accordion-trigger__icon">
+                        <Icon name={pillar.icon} size={22} />
                       </span>
-                      <span className="pillar-card__number" aria-hidden="true">
+                      <span className="accordion-trigger__num" aria-hidden="true">
                         {pillar.number}
                       </span>
-                    </div>
+                    </span>
 
-                    <h3 className="pillar-card__title">{pillar.title}</h3>
-                    {pillar.tagline && (
-                      <p className="pillar-card__tagline">{pillar.tagline}</p>
-                    )}
-                    <p className="pillar-card__summary">{pillar.shortSummary}</p>
+                    <span className="accordion-trigger__content">
+                      <span className="accordion-trigger__title">{pillar.title}</span>
+                      <span className="accordion-trigger__summary">{pillar.shortSummary}</span>
+                      <span className="accordion-trigger__chips">
+                        <span className="accordion-chip">
+                          {pillar.commitments.length} Commitments
+                        </span>
+                        {hasVideos && (
+                          <span className="accordion-chip accordion-chip--video">
+                            <PlayCircle size={13} aria-hidden="true" />
+                            <span>
+                              {pillarVideos.length === 1
+                                ? 'Video Available'
+                                : `${pillarVideos.length} Videos`}
+                            </span>
+                          </span>
+                        )}
+                      </span>
+                    </span>
 
-                    <button
-                      type="button"
-                      className="pillar-card__toggle"
-                      aria-expanded={isOpen}
-                      aria-controls={panelId}
-                      onClick={() => togglePillar(pillar.id)}
-                    >
-                      <span>{isOpen ? 'Hide pillar details' : 'View pillar commitments'}</span>
+                    <span className="accordion-trigger__caret" aria-hidden="true">
+                      <span className="accordion-trigger__action-label">
+                        {isOpen ? 'Collapse' : 'Read more'}
+                      </span>
                       <ChevronDown
-                        size={18}
-                        className={`pillar-card__chevron ${isOpen ? 'pillar-card__chevron--open' : ''}`}
-                        aria-hidden="true"
+                        size={20}
+                        className={`pillar-card__chevron ${
+                          isOpen ? 'pillar-card__chevron--open' : ''
+                        }`}
                       />
-                    </button>
+                    </span>
+                  </button>
 
-                    <div
-                      id={panelId}
-                      className={`pillar-panel ${isOpen ? 'pillar-panel--open' : ''}`}
-                      role="region"
-                      aria-label={`${pillar.title} commitments`}
-                    >
-                      <div className="pillar-panel__inner">
-                        <div className="pillar-panel__content">
-                          <ul className="commitments-list">
-                            {pillar.commitments.map((commitment, idx) => (
-                              <li key={idx}>
-                                <CheckCircle2 size={16} aria-hidden="true" />
-                                <span>
-                                  <strong>{commitment.label}:</strong> {commitment.text}
-                                </span>
-                              </li>
-                            ))}
-                          </ul>
-                          <p className="pillar-source-note">{pillar.sourceNote}</p>
+                  <div
+                    id={panelId}
+                    role="region"
+                    aria-labelledby={headerId}
+                    aria-hidden={!isOpen}
+                    className={`pillar-panel ${isOpen ? 'pillar-panel--open' : ''}`}
+                  >
+                    <div className="pillar-panel__inner">
+                      <div className="accordion-panel__body">
+                        {pillar.tagline && (
+                          <p className="accordion-panel__tagline">{pillar.tagline}</p>
+                        )}
+
+                        {hasVideos && (
+                          <div
+                            className="pillar-view-tabs"
+                            role="tablist"
+                            aria-label={`${pillar.title} content view`}
+                          >
+                            <button
+                              type="button"
+                              role="tab"
+                              aria-selected={currentMode === 'both'}
+                              className={`pillar-view-tab ${
+                                currentMode === 'both' ? 'pillar-view-tab--active' : ''
+                              }`}
+                              onClick={() => setPillarView(pillar.id, 'both')}
+                            >
+                              Both
+                            </button>
+                            <button
+                              type="button"
+                              role="tab"
+                              aria-selected={currentMode === 'video'}
+                              className={`pillar-view-tab ${
+                                currentMode === 'video' ? 'pillar-view-tab--active' : ''
+                              }`}
+                              onClick={() => setPillarView(pillar.id, 'video')}
+                            >
+                              <PlayCircle size={14} aria-hidden="true" />
+                              <span>Watch Video</span>
+                            </button>
+                            <button
+                              type="button"
+                              role="tab"
+                              aria-selected={currentMode === 'text'}
+                              className={`pillar-view-tab ${
+                                currentMode === 'text' ? 'pillar-view-tab--active' : ''
+                              }`}
+                              onClick={() => setPillarView(pillar.id, 'text')}
+                            >
+                              <BookOpen size={14} aria-hidden="true" />
+                              <span>Written Details</span>
+                            </button>
+                          </div>
+                        )}
+
+                        <div
+                          className={`accordion-panel__grid ${
+                            showVideo && showText ? 'accordion-panel__grid--split' : ''
+                          }`}
+                        >
+                          {showVideo && (
+                            <div className="accordion-panel__videos">
+                              {pillarVideos.map((video) => (
+                                <VideoPlayer key={video.id} video={video} compact />
+                              ))}
+                            </div>
+                          )}
+
+                          {showText && (
+                            <div className="accordion-panel__commitments">
+                              <ul className="commitments-list commitments-list--accordion">
+                                {pillar.commitments.map((commitment, idx) => (
+                                  <li key={idx}>
+                                    <CheckCircle2 size={17} aria-hidden="true" />
+                                    <span>
+                                      <strong>{commitment.label}:</strong> {commitment.text}
+                                    </span>
+                                  </li>
+                                ))}
+                              </ul>
+                              <p className="pillar-source-note">{pillar.sourceNote}</p>
+                            </div>
+                          )}
                         </div>
                       </div>
                     </div>
