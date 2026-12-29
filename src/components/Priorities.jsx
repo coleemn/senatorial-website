@@ -59,8 +59,7 @@ export default function Priorities() {
           <div className="priorities-footnote" role="note">
             <CheckCircle2 size={18} aria-hidden="true" />
             <span>
-              <strong>{candidate.headlineQuote}</strong> — All targets above are drawn directly
-              from the official 8-page Murang&apos;a Transformation Manifesto.
+              <strong>{candidate.headlineQuote}</strong>
             </span>
           </div>
         </Reveal>

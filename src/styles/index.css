@@ -913,7 +913,7 @@ button {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 14px;
   margin-bottom: 24px;
 }
@@ -3686,5 +3686,536 @@ a.contact-card__value:focus-visible {
   .nav-cta {
     padding: 8px 13px;
     font-size: 0.83rem;
+  }
+}
+
+/* ==========================================================================
+   Interactive Manifesto Flip Cards
+   ========================================================================== */
+.flip-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 22px;
+}
+
+.flip-grid__cell {
+  min-width: 0;
+}
+
+.flip-card {
+  perspective: 1400px;
+  height: 440px;
+  width: 100%;
+  position: relative;
+}
+
+.flip-card__inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.flip-card--flipped .flip-card__inner {
+  transform: rotateY(180deg);
+}
+
+.flip-card__face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  background: var(--white);
+  transition: box-shadow 0.25s var(--ease), border-color 0.25s var(--ease),
+    visibility 0s linear 0.32s;
+}
+
+.flip-card__topbar {
+  height: 5px;
+  width: 100%;
+  flex-shrink: 0;
+  background: linear-gradient(90deg, var(--forest-800), var(--gold-500));
+}
+
+.flip-card--navy .flip-card__topbar {
+  background: linear-gradient(90deg, var(--navy-900), var(--gold-500));
+}
+
+/* ---------- Front Face ---------- */
+.flip-card__front {
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  visibility: visible;
+  justify-content: space-between;
+  background:
+    radial-gradient(circle at 92% 10%, rgba(197, 155, 39, 0.1), transparent 44%),
+    var(--white);
+}
+
+.flip-card--navy .flip-card__front {
+  background:
+    radial-gradient(circle at 92% 10%, rgba(17, 42, 82, 0.08), transparent 44%),
+    var(--white);
+}
+
+.flip-card__front:hover {
+  border-color: var(--forest-700);
+  box-shadow: var(--shadow-md);
+}
+
+.flip-card--navy .flip-card__front:hover {
+  border-color: var(--navy-700);
+}
+
+.flip-card__front:hover .flip-card__cta-icon {
+  transform: rotate(90deg);
+}
+
+.flip-card--flipped .flip-card__front {
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.flip-card__front-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 26px 24px 0;
+  width: 100%;
+}
+
+.flip-card__icon {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-md);
+  background: var(--forest-100);
+  color: var(--forest-800);
+  border: 1px solid #cce2d5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.flip-card--navy .flip-card__icon {
+  background: var(--navy-100);
+  color: var(--navy-900);
+  border-color: #cbd8ea;
+}
+
+.flip-card__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: var(--gold-100);
+  border: 1px solid var(--gold-200);
+  color: var(--gold-600);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.flip-card__front-body {
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  flex: 1;
+  justify-content: center;
+  width: 100%;
+}
+
+.flip-card__title {
+  font-family: var(--font-serif);
+  font-size: 1.38rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--navy-900);
+}
+
+.flip-card__video-chip {
+  align-self: flex-start;
+}
+
+.flip-card__cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 15px 24px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--surface);
+  color: var(--forest-800);
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.flip-card--navy .flip-card__cta {
+  color: var(--navy-800);
+}
+
+.flip-card__front:hover .flip-card__cta {
+  background: var(--forest-50);
+  color: var(--forest-900);
+}
+
+.flip-card--navy .flip-card__front:hover .flip-card__cta {
+  background: var(--navy-100);
+  color: var(--navy-900);
+}
+
+.flip-card__cta-icon {
+  transition: transform 0.32s var(--ease);
+  color: var(--gold-600);
+  flex-shrink: 0;
+}
+
+/* ---------- Back Face ---------- */
+.flip-card__back {
+  transform: rotateY(180deg);
+  pointer-events: none;
+  visibility: hidden;
+  border-color: var(--forest-700);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+}
+
+.flip-card--navy .flip-card__back {
+  border-color: var(--navy-700);
+}
+
+.flip-card--flipped .flip-card__back {
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.flip-card__back-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px 12px;
+  background: linear-gradient(135deg, var(--forest-900) 0%, var(--forest-800) 100%);
+  color: var(--white);
+  flex-shrink: 0;
+}
+
+.flip-card--navy .flip-card__back-header {
+  background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-800) 100%);
+}
+
+.flip-card__back-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.flip-card__back-num {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--gold-400);
+}
+
+.flip-card__back-title {
+  font-family: var(--font-serif);
+  font-size: 1.04rem;
+  font-weight: 700;
+  line-height: 1.28;
+  color: var(--white);
+}
+
+.flip-card__return-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--white);
+  font-size: 0.76rem;
+  font-weight: 600;
+  flex-shrink: 0;
+  transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+
+.flip-card__return-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: var(--gold-400);
+}
+
+.flip-card__back-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 18px 14px;
+  cursor: default;
+  scrollbar-width: thin;
+  scrollbar-color: #b7c6be transparent;
+}
+
+.flip-card__back-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.flip-card__back-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.flip-card__back-scroll::-webkit-scrollbar-thumb {
+  background: #b7c6be;
+  border-radius: 999px;
+}
+
+.flip-card__overview-title {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--navy-800);
+  background: var(--navy-100);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  margin-bottom: 10px;
+  line-height: 1.35;
+}
+
+.flip-card__tagline {
+  font-size: 0.84rem;
+  font-style: italic;
+  color: var(--forest-700);
+  line-height: 1.48;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.flip-card--navy .flip-card__tagline {
+  color: var(--navy-700);
+}
+
+.flip-card__view-tabs {
+  margin-bottom: 12px;
+}
+
+.flip-card__videos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+/* Verbatim Bullet Lists (Pillars I, II, IV, V) */
+.flip-bullets {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 0.87rem;
+  line-height: 1.54;
+  color: var(--ink-700);
+}
+
+.flip-bullets li::marker {
+  color: var(--gold-600);
+}
+
+.flip-bullets__label {
+  color: var(--navy-900);
+}
+
+/* Verbatim Numbered List (Pillar III) */
+.flip-numbered {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.flip-numbered__item {
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-top: 3px solid var(--navy-700);
+}
+
+.flip-numbered__heading {
+  font-family: var(--font-sans);
+  font-size: 0.87rem;
+  font-weight: 700;
+  color: var(--navy-900);
+  line-height: 1.32;
+  margin-bottom: 5px;
+}
+
+.flip-numbered__prefix {
+  color: var(--forest-700);
+}
+
+.flip-numbered__text {
+  font-size: 0.83rem;
+  line-height: 1.5;
+  color: var(--ink-700);
+}
+
+/* Verbatim Subcards (Pillar VI) */
+.flip-subcards {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.flip-subcard {
+  position: relative;
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--forest-700);
+}
+
+.flip-subcard:nth-child(2) {
+  border-left-color: var(--navy-800);
+}
+
+.flip-subcard__num {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--gold-600);
+  margin-bottom: 3px;
+}
+
+.flip-subcard__heading {
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--navy-900);
+  line-height: 1.32;
+  margin-bottom: 5px;
+}
+
+.flip-subcard__text {
+  font-size: 0.83rem;
+  line-height: 1.5;
+  color: var(--ink-700);
+}
+
+.flip-card__source {
+  margin-top: 14px;
+}
+
+.flip-card__back-footer {
+  padding: 9px 18px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--surface);
+  text-align: center;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink-500);
+  flex-shrink: 0;
+}
+
+/* Responsive Breakpoints for Flip Cards */
+@media (min-width: 640px) {
+  .flip-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+  }
+
+  .flip-card {
+    height: 450px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .flip-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .flip-card {
+    height: 460px;
+  }
+
+  .flip-card__title {
+    font-size: 1.32rem;
+  }
+}
+
+/* Reduced Motion Fallback: clean instant switch instead of 3D rotation */
+@media (prefers-reduced-motion: reduce) {
+  .flip-card__inner {
+    transition: none;
+    transform: none !important;
+  }
+
+  .flip-card__back {
+    transform: none;
+  }
+}
+
+/* Print Override: flatten flip cards so full verbatim content prints unclipped */
+@media print {
+  .flip-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+  }
+
+  .flip-card {
+    height: auto !important;
+    perspective: none !important;
+    break-inside: avoid;
+  }
+
+  .flip-card__inner {
+    transform: none !important;
+    height: auto !important;
+  }
+
+  .flip-card__front,
+  .flip-card__return-btn,
+  .flip-card__back-footer {
+    display: none !important;
+  }
+
+  .flip-card__back {
+    position: relative !important;
+    transform: none !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    height: auto !important;
+    box-shadow: none !important;
+  }
+
+  .flip-card__back-scroll {
+    overflow: visible !important;
   }
 }

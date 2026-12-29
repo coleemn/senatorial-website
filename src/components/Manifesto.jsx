@@ -1,37 +1,65 @@
 import React, { useState } from 'react';
-import { BookOpen, CheckCircle2, ChevronDown, FileText, PlayCircle } from 'lucide-react';
+import { BookOpen, PlayCircle, RotateCcw, RotateCw } from 'lucide-react';
 import Icon from './Icon';
 import Reveal from './Reveal';
 import VideoPlayer from './VideoPlayer';
 import { useVideos } from '../context/VideoContext';
 import { manifestoPillars } from '../data/campaignData';
 
+function renderCommitmentText(commitment) {
+  if (!commitment.parts) return commitment.text;
+  return commitment.parts.map((part, idx) => {
+    if (part.bold) return <strong key={idx}>{part.text}</strong>;
+    if (part.italic) return <em key={idx}>{part.text}</em>;
+    return <React.Fragment key={idx}>{part.text}</React.Fragment>;
+  });
+}
+
 export default function Manifesto() {
-  // Initially collapsed to reduce vertical scrolling and give a clean, scannable overview.
-  const [expandedIds, setExpandedIds] = useState([]);
+  const [flippedIds, setFlippedIds] = useState([]);
   // Per-pillar view preference when videos exist: 'both' | 'video' | 'text'
   const [viewModes, setViewModes] = useState({});
   const { getVideosBySection } = useVideos();
 
-  const togglePillar = (id) => {
-    setExpandedIds((prev) =>
+  const toggleFlip = (id) => {
+    setFlippedIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
   };
 
-  const expandAll = () => {
-    setExpandedIds(manifestoPillars.map((pillar) => pillar.id));
+  const flipAll = () => {
+    setFlippedIds(manifestoPillars.map((pillar) => pillar.id));
   };
 
-  const collapseAll = () => {
-    setExpandedIds([]);
+  const resetAll = () => {
+    setFlippedIds([]);
   };
 
   const setPillarView = (id, mode) => {
     setViewModes((prev) => ({ ...prev, [id]: mode }));
   };
 
-  const allExpanded = expandedIds.length === manifestoPillars.length;
+  const handleBackClick = (event, id) => {
+    // Allow interacting with buttons, links, tabs, and video controls without flipping back.
+    if (event.target.closest('button, a, iframe, video, [role="tablist"], [role="tab"]')) {
+      return;
+    }
+    // Allow visitors to highlight/copy text without accidentally flipping the card.
+    const selection = window.getSelection?.();
+    if (selection && selection.toString().length > 0) {
+      return;
+    }
+    toggleFlip(id);
+  };
+
+  const handleBackKeyDown = (event, id) => {
+    if (event.key === 'Escape') {
+      event.stopPropagation();
+      toggleFlip(id);
+    }
+  };
+
+  const allFlipped = flippedIds.length === manifestoPillars.length;
 
   return (
     <section
@@ -47,34 +75,30 @@ export default function Manifesto() {
               Murang&apos;a Transformation Manifesto
             </h2>
             <p className="section-lead">
-              Click any pillar below to reveal its complete policy commitments and attached video
-              explanations. Collapse pillars anytime to keep reading focused.
+              Select any pillar card to flip it and read its complete commitments from the manifesto.
+              Click again to return to the front.
             </p>
             <div className="gold-rule" aria-hidden="true" />
           </div>
         </Reveal>
 
         <div className="manifesto-toolbar">
-          <span className="manifesto-notice manifesto-notice--official">
-            <FileText size={15} aria-hidden="true" />
-            <span>Official 8-Page Murang&apos;a Transformation Manifesto &bull; 6 Pillars</span>
-          </span>
           <div className="manifesto-actions">
             <button
               type="button"
               className="link-btn"
-              onClick={allExpanded ? collapseAll : expandAll}
+              onClick={allFlipped ? resetAll : flipAll}
             >
-              {allExpanded ? 'Collapse all pillars' : 'Expand all pillars'}
+              {allFlipped ? 'Reset all cards' : 'Flip all cards'}
             </button>
           </div>
         </div>
 
-        <div className="pillars-accordion" role="list">
+        <div className="flip-grid" role="list">
           {manifestoPillars.map((pillar, index) => {
-            const isOpen = expandedIds.includes(pillar.id);
-            const panelId = `pillar-panel-${pillar.id}`;
-            const headerId = `pillar-header-${pillar.id}`;
+            const isFlipped = flippedIds.includes(pillar.id);
+            const frontId = `pillar-front-${pillar.id}`;
+            const backId = `pillar-back-${pillar.id}`;
             const pillarVideos = getVideosBySection(`pillar:${pillar.id}`);
             const hasVideos = pillarVideos.length > 0;
             const currentMode = viewModes[pillar.id] || 'both';
@@ -82,41 +106,38 @@ export default function Manifesto() {
             const showText = !hasVideos || currentMode === 'both' || currentMode === 'text';
 
             return (
-              <Reveal key={pillar.id} delay={(index % 3) * 45}>
+              <Reveal key={pillar.id} delay={(index % 3) * 55} className="flip-grid__cell">
                 <article
                   role="listitem"
-                  className={`accordion-item accordion-item--${pillar.accent} ${
-                    isOpen ? 'accordion-item--open' : ''
+                  className={`flip-card flip-card--${pillar.accent} ${
+                    isFlipped ? 'flip-card--flipped' : ''
                   }`}
                 >
-                  <div className="accordion-item__accent" aria-hidden="true" />
+                  <div className="flip-card__inner">
+                    {/* ================= FRONT FACE ================= */}
+                    <button
+                      id={frontId}
+                      type="button"
+                      className="flip-card__face flip-card__front"
+                      aria-expanded={isFlipped}
+                      aria-controls={backId}
+                      aria-label={`Pillar ${pillar.number}: ${pillar.title}. Click to explore.`}
+                      tabIndex={isFlipped ? -1 : 0}
+                      onClick={() => toggleFlip(pillar.id)}
+                    >
+                      <span className="flip-card__topbar" aria-hidden="true" />
 
-                  <button
-                    id={headerId}
-                    type="button"
-                    className="accordion-trigger"
-                    aria-expanded={isOpen}
-                    aria-controls={panelId}
-                    onClick={() => togglePillar(pillar.id)}
-                  >
-                    <span className="accordion-trigger__icon-wrap">
-                      <span className="accordion-trigger__icon">
-                        <Icon name={pillar.icon} size={22} />
-                      </span>
-                      <span className="accordion-trigger__num" aria-hidden="true">
-                        {pillar.number}
-                      </span>
-                    </span>
-
-                    <span className="accordion-trigger__content">
-                      <span className="accordion-trigger__title">{pillar.title}</span>
-                      <span className="accordion-trigger__summary">{pillar.shortSummary}</span>
-                      <span className="accordion-trigger__chips">
-                        <span className="accordion-chip">
-                          {pillar.commitments.length} Commitments
+                      <span className="flip-card__front-head">
+                        <span className="flip-card__icon">
+                          <Icon name={pillar.icon} size={26} />
                         </span>
+                        <span className="flip-card__badge">Pillar {pillar.number}</span>
+                      </span>
+
+                      <span className="flip-card__front-body">
+                        <span className="flip-card__title">{pillar.title}</span>
                         {hasVideos && (
-                          <span className="accordion-chip accordion-chip--video">
+                          <span className="accordion-chip accordion-chip--video flip-card__video-chip">
                             <PlayCircle size={13} aria-hidden="true" />
                             <span>
                               {pillarVideos.length === 1
@@ -126,43 +147,66 @@ export default function Manifesto() {
                           </span>
                         )}
                       </span>
-                    </span>
 
-                    <span className="accordion-trigger__caret" aria-hidden="true">
-                      <span className="accordion-trigger__action-label">
-                        {isOpen ? 'Collapse' : 'Read more'}
+                      <span className="flip-card__cta" aria-hidden="true">
+                        <span>Click to explore</span>
+                        <RotateCw size={15} className="flip-card__cta-icon" />
                       </span>
-                      <ChevronDown
-                        size={20}
-                        className={`pillar-card__chevron ${
-                          isOpen ? 'pillar-card__chevron--open' : ''
-                        }`}
-                      />
-                    </span>
-                  </button>
+                    </button>
 
-                  <div
-                    id={panelId}
-                    role="region"
-                    aria-labelledby={headerId}
-                    aria-hidden={!isOpen}
-                    className={`pillar-panel ${isOpen ? 'pillar-panel--open' : ''}`}
-                  >
-                    <div className="pillar-panel__inner">
-                      <div className="accordion-panel__body">
+                    {/* ================= BACK FACE ================= */}
+                    <div
+                      id={backId}
+                      role="region"
+                      aria-labelledby={`${backId}-title`}
+                      aria-hidden={!isFlipped}
+                      className="flip-card__face flip-card__back"
+                      onClick={(event) => handleBackClick(event, pillar.id)}
+                      onKeyDown={(event) => handleBackKeyDown(event, pillar.id)}
+                    >
+                      <div className="flip-card__topbar" aria-hidden="true" />
+
+                      <div className="flip-card__back-header">
+                        <div className="flip-card__back-meta">
+                          <span className="flip-card__back-num">
+                            <Icon name={pillar.icon} size={15} />
+                            <span>Pillar {pillar.number}</span>
+                          </span>
+                          <h3 id={`${backId}-title`} className="flip-card__back-title">
+                            {pillar.detailTitle || pillar.title}
+                          </h3>
+                        </div>
+
+                        <button
+                          type="button"
+                          className="flip-card__return-btn"
+                          tabIndex={isFlipped ? 0 : -1}
+                          aria-label={`Return to front of Pillar ${pillar.number}`}
+                          onClick={() => toggleFlip(pillar.id)}
+                        >
+                          <RotateCcw size={14} aria-hidden="true" />
+                          <span>Back</span>
+                        </button>
+                      </div>
+
+                      <div className="flip-card__back-scroll">
+                        {pillar.detailTitle && (
+                          <p className="flip-card__overview-title">{pillar.title}</p>
+                        )}
                         {pillar.tagline && (
-                          <p className="accordion-panel__tagline">{pillar.tagline}</p>
+                          <p className="flip-card__tagline">{pillar.tagline}</p>
                         )}
 
                         {hasVideos && (
                           <div
-                            className="pillar-view-tabs"
+                            className="pillar-view-tabs flip-card__view-tabs"
                             role="tablist"
                             aria-label={`${pillar.title} content view`}
                           >
                             <button
                               type="button"
                               role="tab"
+                              tabIndex={isFlipped ? 0 : -1}
                               aria-selected={currentMode === 'both'}
                               className={`pillar-view-tab ${
                                 currentMode === 'both' ? 'pillar-view-tab--active' : ''
@@ -174,59 +218,96 @@ export default function Manifesto() {
                             <button
                               type="button"
                               role="tab"
+                              tabIndex={isFlipped ? 0 : -1}
                               aria-selected={currentMode === 'video'}
                               className={`pillar-view-tab ${
                                 currentMode === 'video' ? 'pillar-view-tab--active' : ''
                               }`}
                               onClick={() => setPillarView(pillar.id, 'video')}
                             >
-                              <PlayCircle size={14} aria-hidden="true" />
-                              <span>Watch Video</span>
+                              <PlayCircle size={13} aria-hidden="true" />
+                              <span>Video</span>
                             </button>
                             <button
                               type="button"
                               role="tab"
+                              tabIndex={isFlipped ? 0 : -1}
                               aria-selected={currentMode === 'text'}
                               className={`pillar-view-tab ${
                                 currentMode === 'text' ? 'pillar-view-tab--active' : ''
                               }`}
                               onClick={() => setPillarView(pillar.id, 'text')}
                             >
-                              <BookOpen size={14} aria-hidden="true" />
-                              <span>Written Details</span>
+                              <BookOpen size={13} aria-hidden="true" />
+                              <span>Text</span>
                             </button>
                           </div>
                         )}
 
-                        <div
-                          className={`accordion-panel__grid ${
-                            showVideo && showText ? 'accordion-panel__grid--split' : ''
-                          }`}
-                        >
-                          {showVideo && (
-                            <div className="accordion-panel__videos">
-                              {pillarVideos.map((video) => (
-                                <VideoPlayer key={video.id} video={video} compact />
-                              ))}
-                            </div>
-                          )}
+                        {showVideo && (
+                          <div className="flip-card__videos">
+                            {pillarVideos.map((video) => (
+                              <VideoPlayer key={video.id} video={video} compact />
+                            ))}
+                          </div>
+                        )}
 
-                          {showText && (
-                            <div className="accordion-panel__commitments">
-                              <ul className="commitments-list commitments-list--accordion">
+                        {showText && (
+                          <div className="flip-card__details">
+                            {pillar.listStyle === 'bullet' && (
+                              <ul className="flip-bullets">
                                 {pillar.commitments.map((commitment, idx) => (
                                   <li key={idx}>
-                                    <CheckCircle2 size={17} aria-hidden="true" />
-                                    <span>
-                                      <strong>{commitment.label}:</strong> {commitment.text}
-                                    </span>
+                                    <strong className="flip-bullets__label">
+                                      {commitment.label}:
+                                    </strong>{' '}
+                                    <span>{renderCommitmentText(commitment)}</span>
                                   </li>
                                 ))}
                               </ul>
-                              <p className="pillar-source-note">{pillar.sourceNote}</p>
-                            </div>
-                          )}
-                        </div>
+                            )}
+
+                            {pillar.listStyle === 'numbered' && (
+                              <ol className="flip-numbered">
+                                {pillar.commitments.map((commitment, idx) => (
+                                  <li key={idx} className="flip-numbered__item">
+                                    <h4 className="flip-numbered__heading">
+                                      <span className="flip-numbered__prefix">
+                                        {commitment.prefix}
+                                      </span>{' '}
+                                      {commitment.label}
+                                    </h4>
+                                    <p className="flip-numbered__text">
+                                      {renderCommitmentText(commitment)}
+                                    </p>
+                                  </li>
+                                ))}
+                              </ol>
+                            )}
+
+                            {pillar.listStyle === 'cards' && (
+                              <div className="flip-subcards">
+                                {pillar.commitments.map((commitment, idx) => (
+                                  <div key={idx} className="flip-subcard">
+                                    <span className="flip-subcard__num">{commitment.prefix}</span>
+                                    <h4 className="flip-subcard__heading">{commitment.label}</h4>
+                                    <p className="flip-subcard__text">
+                                      {renderCommitmentText(commitment)}
+                                    </p>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+
+                            <p className="pillar-source-note flip-card__source">
+                              {pillar.sourceNote}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flip-card__back-footer">
+                        <span>Click card to return to front</span>
                       </div>
                     </div>
                   </div>

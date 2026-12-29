@@ -2,7 +2,7 @@
  * Central campaign content module.
  *
  * AUTHORITATIVE SOURCE:
- * Populated directly from the official 8-page "Murang'a Transformation Manifesto" PDF.
+ * Populated directly from the official "Murang'a Transformation Manifesto" PDF.
  * Commitments, numbers, targets, philosophy, handle, and hashtags preserve the
  * original document without inventing promises, achievements, or contact details.
  */
@@ -100,14 +100,22 @@ export const manifestoPillars = [
     number: 'I',
     title: 'Agricultural Value-Chain Optimization, Food Security & Farmer Earnings',
     tagline: 'Leveraging 20 years of food security and livelihood program design.',
-    shortSummary:
-      'Protecting farmer earnings through statutory price floors, transparent cooperative audits, and ward-level cold-storage and value-addition hubs.',
+    listStyle: 'bullet',
     icon: 'Sprout',
     accent: 'forest',
     commitments: [
       {
         label: 'Statutory Price Floors & Market Protection',
         text: 'Sponsor national legislation to establish Guaranteed Minimum Returns (GMR) and stabilize input costs for Murang’a’s core value chains: tea, coffee, macadamia, mangoes, bananas, avocados, small-scale horticulture, and dairy.',
+        parts: [
+          {
+            text: 'Sponsor national legislation to establish Guaranteed Minimum Returns (GMR) and stabilize input costs for Murang’a’s core value chains: ',
+          },
+          {
+            text: 'tea, coffee, macadamia, mangoes, bananas, avocados, small-scale horticulture, and dairy.',
+            bold: true,
+          },
+        ],
       },
       {
         label: 'Forensic Cooperative Audits',
@@ -125,8 +133,7 @@ export const manifestoPillars = [
     number: 'II',
     title: 'County Resource Allocation & Radical Fiscal Transparency',
     tagline: 'Applying international grant-compliance and fiduciary accountability standards.',
-    shortSummary:
-      'Opening county spending ward by ward, enforcing the PFM Act capital-development floor, and empowering residents through pre-budget clinics.',
+    listStyle: 'bullet',
     icon: 'Scale',
     accent: 'navy',
     commitments: [
@@ -137,10 +144,29 @@ export const manifestoPillars = [
       {
         label: 'Strict Enforcement of the PFM Act',
         text: 'Utilize the Senate County Public Accounts Committee (CPAC) to enforce the statutory ceiling on recurrent expenditure, ensuring at least 30% of Murang’a’s budget is executed on verifiable capital development.',
+        parts: [
+          {
+            text: 'Utilize the Senate County Public Accounts Committee (CPAC) to enforce the statutory ceiling on recurrent expenditure, ensuring at least ',
+          },
+          {
+            text: '30% of Murang’a’s budget',
+            bold: true,
+          },
+          {
+            text: ' is executed on verifiable capital development.',
+          },
+        ],
       },
       {
         label: 'Pre-Budget Technical Clinics',
         text: 'Operationalize Skiza Wakenya by holding structured, data-backed public participation clinics in every ward where residents audit past expenditure before approving new budgets.',
+        parts: [
+          { text: 'Operationalize ' },
+          { text: 'Skiza Wakenya', italic: true },
+          {
+            text: ' by holding structured, data-backed public participation clinics in every ward where residents audit past expenditure before approving new budgets.',
+          },
+        ],
       },
     ],
     sourceNote: 'Source: Murang’a Transformation Manifesto, Pillar II (Page 4).',
@@ -149,36 +175,42 @@ export const manifestoPillars = [
     id: 'healthcare',
     number: 'III',
     title: 'Universal Healthcare Access, Nutrition, Water Infrastructure & System Efficiency',
+    detailTitle: 'Universal Healthcare Access & System Efficiency',
     tagline:
       'Drawing directly from two decades of national and regional health, nutrition & WASH advisory work.',
-    shortSummary:
-      'Upgrading Level 3 and 4 facilities, reforming medical supply chains, supporting CHPs and health workers, expanding WASH, and guaranteeing 45-minute emergency access.',
+    listStyle: 'numbered',
     icon: 'HeartPulse',
     accent: 'forest',
     commitments: [
       {
+        prefix: '1.',
         label: 'Level 3 & Level 4 Facility Upgrading',
         text: 'Ring-fence conditional health grants to equip sub-county hospitals and rural dispensaries with reliable diagnostic laboratories, chronic and maternal care units, and auditable pharmaceutical inventory systems to eliminate drug stock-outs.',
       },
       {
+        prefix: '2.',
         label: 'Pharmaceutical & Diagnostic Supply Chain Reform',
         text: 'Conduct regular Senate audits of KEMSA and county medical supply chains to eliminate drug stock-outs and equip Level 3 and Level 4 hospitals with functional laboratories and maternal care units.',
       },
       {
+        prefix: '3.',
         label: 'Community Health Promoter (CHP) Institutionalization',
         text: 'Legislate timely, standardized stipends, digital diagnostic tools, and clear referral pathways for CHPs delivering preventive healthcare and child nutrition tracking at the household level.',
       },
       {
+        prefix: '4.',
         label: 'WASH Services Expansion',
         text: 'Prioritize conditional grants toward piped water extensions and modern sanitation infrastructure in schools, health facilities, and market centers.',
       },
       {
+        prefix: '5.',
         label: 'Health Worker Welfare',
         text: 'Enforce timely statutory remittances and predictable career progression for doctors, nurses, and clinical officers to end recurring industrial strikes.',
       },
       {
+        prefix: '6.',
         label: 'Emergency Healthcare & Ambulance Services',
-        text: 'Enforce access to emergency medical services and ambulance services for Murang’a residents, ensuring access within 45 minutes across all 35 Murang’a wards.',
+        text: "Enforce access to emergency medical services and ambulance services for Murang'a residents, ensuring access within 45 minutes across all 35 Murang'a wards.",
       },
     ],
     sourceNote: 'Source: Murang’a Transformation Manifesto, Pillar III (Pages 3 & 5).',
@@ -188,8 +220,7 @@ export const manifestoPillars = [
     number: 'IV',
     title: 'All-Weather Feeder Roads & Rural Connectivity',
     tagline: 'Applying infrastructure project-cycle management to eliminate stalled roadworks.',
-    shortSummary:
-      'Ending stalled projects through a GPS-tagged road registry, farm-to-market priority corridors, and quarterly county machinery audits.',
+    listStyle: 'bullet',
     icon: 'Route',
     accent: 'navy',
     commitments: [
@@ -213,8 +244,7 @@ export const manifestoPillars = [
     number: 'V',
     title: 'Youth Livelihoods, Education & Enterprise Incubation',
     tagline: 'Connecting technical education directly to market demand.',
-    shortSummary:
-      'Aligning TVETs with high-growth sectors, establishing AGPO compliance desks in all 8 sub-counties, and expanding fiber-optic digital workspaces.',
+    listStyle: 'bullet',
     icon: 'Briefcase',
     accent: 'forest',
     commitments: [
@@ -225,6 +255,18 @@ export const manifestoPillars = [
       {
         label: 'Ward Innovation & AGPO Compliance Hubs',
         text: 'Establish youth enterprise desks in all 8 sub-counties to help youth and women register businesses, access affordable credit, and secure the mandatory 30% Access to County and National Government Procurement Opportunities (AGPO) tenders.',
+        parts: [
+          {
+            text: 'Establish youth enterprise desks in all 8 sub-counties to help youth and women register businesses, access affordable credit, and secure the mandatory ',
+          },
+          {
+            text: '30% Access to County and National Government Procurement Opportunities (AGPO)',
+            bold: true,
+          },
+          {
+            text: ' tenders.',
+          },
+        ],
       },
       {
         label: 'Digital Economy & BPO Connectivity',
@@ -239,20 +281,22 @@ export const manifestoPillars = [
     title: 'Data-Driven Security & Community Safety',
     tagline:
       'Combining institutional security coordination with public-health approaches to substance abuse.',
-    shortSummary:
-      'Strengthening farm and transit corridor policing, installing solar street lighting across trading centers, and tackling substance abuse as a public-health priority.',
+    listStyle: 'cards',
     icon: 'ShieldCheck',
     accent: 'navy',
     commitments: [
       {
+        prefix: '01',
         label: 'Transit Corridor & Farm Security Multi-Agency Coordination',
         text: 'Use Senate representation to lobby the National Government for rational police deployment, modernized patrol vehicles, and rapid-response posts along high-risk agricultural transit routes, agricultural theft hotspots, and wild animal damage areas.',
       },
       {
+        prefix: '02',
         label: 'Solar Street Lighting & Market Safety',
         text: 'Direct urban development funds toward solar-powered street lighting in all trading centers to extend safe business hours for small-scale traders and deter night-time crime.',
       },
       {
+        prefix: '03',
         label: 'Public-Health Approach to Substance Abuse',
         text: 'Pair strict regulatory enforcement against unlicensed alcohol and illegal drug networks with county-funded outpatient rehabilitation, mental health counseling, and vocational reintegration for recovering youth.',
       },
@@ -265,7 +309,7 @@ export const keyPriorities = {
   eyebrow: 'Measurable Targets',
   heading: 'Key Priorities & Oversight Benchmarks',
   intro:
-    'Concrete, verifiable targets and accountability benchmarks explicitly committed in the official 8-page Murang’a Transformation Manifesto.',
+    'Concrete, verifiable targets and accountability benchmarks explicitly committed in the official Murang’a Transformation Manifesto.',
   items: [
     {
       id: 'p1',
@@ -326,7 +370,7 @@ export const keyPriorities = {
 
 export const manifestoDocument = {
   title: "Murang'a Transformation Manifesto",
-  subtitle: '8-Page Official 2027 Senatorial Campaign Policy Document',
+  subtitle: 'Official 2027 Senatorial Campaign Policy Document',
   filePath: '/documents/muranga-transformation-manifesto.pdf',
   expectedDiskPath: 'public/documents/muranga-transformation-manifesto.pdf',
   downloadFileName: 'muranga-transformation-manifesto.pdf',

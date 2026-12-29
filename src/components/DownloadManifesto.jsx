@@ -100,7 +100,7 @@ export default function DownloadManifesto() {
               <div className="download-card__meta">
                 <span>
                   <FileText size={16} aria-hidden="true" />
-                  Format: <strong>PDF Document (8 pages, ~713 KB)</strong>
+                  Format: <strong>PDF Document (~713 KB)</strong>
                 </span>
                 <span>
                   Edition: <strong>2027 Official Campaign Manifesto</strong>
