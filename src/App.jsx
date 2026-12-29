@@ -9,12 +9,14 @@ import Priorities from './components/Priorities';
 import DownloadManifesto from './components/DownloadManifesto';
 import Updates from './components/Updates';
 import SupportCampaign from './components/SupportCampaign';
+import FaqSection from './components/FaqSection';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 import WhatsAppButton from './components/WhatsAppButton';
 import AdminDashboard from './components/AdminDashboard';
 import AdminLogin from './components/AdminLogin';
 import { VideoProvider, useVideos } from './context/VideoContext';
+import { siteMeta } from './data/campaignData';
 
 function getCurrentRoute() {
   if (typeof window === 'undefined') return 'public';
@@ -53,6 +55,26 @@ function AppRoutes() {
       window.removeEventListener('hashchange', syncRoute);
     };
   }, []);
+
+  // Dynamically keep page title, robots directive, and canonical tag accurate per route
+  useEffect(() => {
+    const robotsMeta = document.querySelector('meta[name="robots"]');
+    const canonicalLink = document.querySelector('link[rel="canonical"]');
+
+    if (route === 'admin-login') {
+      document.title = siteMeta.adminLoginTitle;
+      if (robotsMeta) robotsMeta.setAttribute('content', 'noindex, nofollow, noarchive');
+      if (canonicalLink) canonicalLink.setAttribute('href', `${siteMeta.canonicalOrigin}/admin/login`);
+    } else if (route === 'admin') {
+      document.title = siteMeta.adminDashboardTitle;
+      if (robotsMeta) robotsMeta.setAttribute('content', 'noindex, nofollow, noarchive');
+      if (canonicalLink) canonicalLink.setAttribute('href', `${siteMeta.canonicalOrigin}/admin`);
+    } else {
+      document.title = siteMeta.title;
+      if (robotsMeta) robotsMeta.setAttribute('content', 'index, follow, max-image-preview:large');
+      if (canonicalLink) canonicalLink.setAttribute('href', siteMeta.canonicalUrl);
+    }
+  }, [route]);
 
   // Redirect unauthenticated visitors attempting to access /admin -> /admin/login
   useEffect(() => {
@@ -112,6 +134,7 @@ function AppRoutes() {
         <DownloadManifesto />
         <Updates />
         <SupportCampaign />
+        <FaqSection />
         <Contact />
       </main>
       <Footer onOpenAdmin={() => navigate('/admin/login')} />

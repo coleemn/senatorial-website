@@ -1,9 +1,16 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { loadEnv } from './env.js';
 
-export const DATA_DIR = path.resolve(process.cwd(), 'server', 'data');
-export const UPLOADS_DIR = path.resolve(process.cwd(), 'server', 'uploads');
+loadEnv();
+
+export const DATA_DIR = path.resolve(
+  (process.env.DATA_DIR || '').trim() || path.join(process.cwd(), 'server', 'data')
+);
+export const UPLOADS_DIR = path.resolve(
+  (process.env.UPLOADS_DIR || '').trim() || path.join(process.cwd(), 'server', 'uploads')
+);
 const VIDEOS_FILE = path.join(DATA_DIR, 'videos.json');
 
 export const VALID_SECTIONS = new Set([

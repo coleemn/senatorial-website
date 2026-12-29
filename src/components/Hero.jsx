@@ -79,6 +79,10 @@ export default function Hero() {
                   <img
                     src={candidate.portraitPath}
                     alt={candidate.portraitAlt}
+                    width={387}
+                    height={387}
+                    decoding="async"
+                    fetchPriority="high"
                     className="portrait-frame__img"
                     onError={() => setImageError(true)}
                   />

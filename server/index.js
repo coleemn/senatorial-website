@@ -101,10 +101,17 @@ function setSecurityHeaders(res) {
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
 }
 
+function getAllowedOrigins() {
+  return (process.env.ALLOWED_ORIGIN || '')
+    .split(',')
+    .map((value) => value.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+}
+
 function setCorsHeaders(req, res) {
-  const configuredOrigin = (process.env.ALLOWED_ORIGIN || '').trim();
-  const origin = req.headers.origin;
-  if (origin && configuredOrigin && origin === configuredOrigin) {
+  const allowedOrigins = getAllowedOrigins();
+  const origin = (req.headers.origin || '').trim().replace(/\/+$/, '');
+  if (origin && allowedOrigins.includes(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Access-Control-Allow-Credentials', 'true');
     res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
@@ -114,10 +121,11 @@ function setCorsHeaders(req, res) {
 }
 
 function isOriginAllowedForMutation(req) {
-  const origin = req.headers.origin;
-  if (!origin) return true; // Non-browser clients / same-origin requests without Origin header
-  const configuredOrigin = (process.env.ALLOWED_ORIGIN || '').trim();
-  if (configuredOrigin && origin === configuredOrigin) return true;
+  const rawOrigin = req.headers.origin;
+  if (!rawOrigin) return true; // Non-browser clients / same-origin requests without Origin header
+  const origin = String(rawOrigin).trim().replace(/\/+$/, '');
+  const allowedOrigins = getAllowedOrigins();
+  if (allowedOrigins.includes(origin)) return true;
   try {
     const parsedOrigin = new URL(origin);
     const reqHost = (req.headers.host || '').toLowerCase();
@@ -595,9 +603,11 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => {
+const HOST = '0.0.0.0';
+
+server.listen(PORT, HOST, () => {
   const mpesa = getPublicMpesaStatus();
-  console.log(`Senatorial Campaign API Server listening on http://localhost:${PORT}`);
+  console.log(`Senatorial Campaign API Server listening on http://${HOST}:${PORT}`);
   console.log(
     `  - Admin accounts configured: ${
       hasAnyAdmin() ? 'YES' : 'NO (run `npm run create-admin` to create one manually)'

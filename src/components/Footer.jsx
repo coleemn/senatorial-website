@@ -23,6 +23,8 @@ export default function Footer({ onOpenAdmin }) {
                   alt=""
                   width={42}
                   height={42}
+                  loading="lazy"
+                  decoding="async"
                   className="personal-brand__avatar"
                 />
               </span>
@@ -73,6 +75,9 @@ export default function Footer({ onOpenAdmin }) {
               ))}
               <li>
                 <a href="#download-manifesto">Manifesto PDF</a>
+              </li>
+              <li>
+                <a href="#faq">FAQ</a>
               </li>
               <li>
                 <a href="#updates">Updates</a>

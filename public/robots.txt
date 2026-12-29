@@ -1,0 +1,8 @@
+# robots.txt for https://www.mburunjoroge.live/
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+
+Sitemap: https://www.mburunjoroge.live/sitemap.xml

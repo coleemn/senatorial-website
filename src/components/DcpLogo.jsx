@@ -19,9 +19,11 @@ export default function DcpLogo({ variant = 'light', compact = false }) {
     >
       <img
         src="/images/dcp-logo.png"
-        alt="DCP — Skiza Wakenya"
+        alt="DCP — Skiza Wakenya logo"
         width={453}
         height={220}
+        loading="lazy"
+        decoding="async"
         className="dcp-logo__img"
       />
     </span>

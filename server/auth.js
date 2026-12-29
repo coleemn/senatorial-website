@@ -1,6 +1,9 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { loadEnv } from './env.js';
+
+loadEnv();
 
 export const ROLES = {
   SUPER_ADMIN: 'super_admin',
@@ -11,7 +14,9 @@ export const VALID_ROLES = new Set(Object.values(ROLES));
 export const SESSION_COOKIE_NAME = 'rmn_admin_session';
 const SESSION_TTL_MS = 1000 * 60 * 60 * 8; // 8 hours
 
-const DATA_DIR = path.resolve(process.cwd(), 'server', 'data');
+const DATA_DIR = path.resolve(
+  (process.env.DATA_DIR || '').trim() || path.join(process.cwd(), 'server', 'data')
+);
 const ADMINS_FILE = path.join(DATA_DIR, 'admins.json');
 const SESSIONS_FILE = path.join(DATA_DIR, 'sessions.json');
 

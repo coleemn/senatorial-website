@@ -7,6 +7,17 @@
  * original document without inventing promises, achievements, or contact details.
  */
 
+export const siteMeta = {
+  canonicalOrigin: 'https://www.mburunjoroge.live',
+  canonicalUrl: 'https://www.mburunjoroge.live/',
+  siteName: 'Robert Mburu Njoroge — Official Website',
+  title: "Robert Mburu Njoroge | Murang'a Senatorial Candidate 2027 — Official Website",
+  description:
+    "Official website of Robert Mburu Njoroge, Murang'a Senatorial Candidate 2027 (DCP — SKIZA WAKENYA). 20+ years in global development and public health. Explore his profile, priorities, and the Murang'a Transformation Manifesto.",
+  adminLoginTitle: 'Admin Sign In | Robert Mburu Njoroge',
+  adminDashboardTitle: 'Admin Dashboard | Robert Mburu Njoroge',
+};
+
 export const candidate = {
   fullName: 'Robert Mburu Njoroge',
   firstName: 'Robert',
@@ -475,3 +486,36 @@ export const contactInfo = {
     },
   ],
 };
+
+export const faqItems = [
+  {
+    id: 'who-is-mburu-njoroge',
+    question: 'Who is Robert Mburu Njoroge?',
+    answer:
+      "Robert Mburu Njoroge is a global development and public health professional and the Murang'a Senatorial Candidate 2027, contesting under the DCP — SKIZA WAKENYA banner. He holds a Master degree in Public Health and brings over 20 years of experience designing, managing, and advising on large-scale development programs.",
+  },
+  {
+    id: 'leadership-background',
+    question: "What is Mburu Njoroge's leadership background?",
+    answer:
+      'He has over 20 years of experience in global development and public health, working for international organizations at national and regional levels. His technical work spans public health systems, food security, rural livelihoods, water, sanitation, hygiene (WASH), and emergency response — grounded in indicators, community participation, and strict financial audits.',
+  },
+  {
+    id: 'vision-for-muranga',
+    question: "What is Mburu Njoroge's vision for Murang'a County?",
+    answer:
+      "Guided by the rallying call \"Murang'a Mbere!\" and the core philosophy of Evidence-Based Legislation, Fiscal Discipline, and Measurable Oversight, his vision addresses fragmented agricultural value chains, deteriorating rural road networks, and opaque fiscal management through a technocratic, metrics-driven Senate framework focused on protecting farmer earnings, optimizing county resources, expanding youth enterprise, and enforcing accountability across all constituencies.",
+  },
+  {
+    id: 'manifesto-priorities',
+    question: 'What are the key priorities in the Murang’a Transformation Manifesto?',
+    answer:
+      "The manifesto covers six pillars: (I) Agricultural Value-Chain Optimization, Food Security & Farmer Earnings, including Guaranteed Minimum Returns (GMR) and forensic cooperative audits; (II) County Resource Allocation & Radical Fiscal Transparency, enforcing at least 30% capital development and quarterly open-budget reporting across all 35 wards; (III) Universal Healthcare Access, Nutrition, Water Infrastructure & System Efficiency, including ambulance access within 45 minutes across all 35 wards; (IV) All-Weather Feeder Roads & Rural Connectivity with a GIS-mapped road registry; (V) Youth Livelihoods, Education & Enterprise Incubation with desks in all 8 sub-counties and mandatory 30% AGPO tenders; and (VI) Data-Driven Security & Community Safety.",
+  },
+  {
+    id: 'official-website',
+    question: "Where can people find Mburu Njoroge's official website and manifesto?",
+    answer:
+      'His official website is https://www.mburunjoroge.live/, where the full Murang’a Transformation Manifesto PDF is available to view and download. Official verified channels include email (senmburunjoroge@gmail.com), Facebook, X (@SenatorMburu), TikTok, and WhatsApp (@senatormburunjoroge).',
+  },
+];

@@ -108,25 +108,34 @@ export default function DownloadManifesto() {
               </div>
 
               <div className="download-card__buttons">
-                <button
-                  type="button"
+                <a
+                  href={manifestoDocument.filePath}
+                  download={manifestoDocument.downloadFileName}
                   className="btn btn--forest"
-                  disabled={checking}
-                  onClick={() => handlePdfAction('download')}
+                  aria-disabled={checking}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handlePdfAction('download');
+                  }}
                 >
                   <Download size={18} aria-hidden="true" />
                   <span>{checking ? 'Checking PDF…' : 'Download Manifesto'}</span>
-                </button>
+                </a>
 
-                <button
-                  type="button"
+                <a
+                  href={manifestoDocument.filePath}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="btn btn--outline-dark"
-                  disabled={checking}
-                  onClick={() => handlePdfAction('view')}
+                  aria-disabled={checking}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handlePdfAction('view');
+                  }}
                 >
                   <ExternalLink size={17} aria-hidden="true" />
                   <span>View Manifesto</span>
-                </button>
+                </a>
 
                 <button
                   type="button"
