@@ -4,6 +4,8 @@ export default function Reveal({ children, className = '', delay = 0 }) {
   const ref = useRef(null);
   const [visible, setVisible] = useState(() => {
     if (typeof window === 'undefined') return true;
+    // Match SSR-prerendered HTML so React hydrates with zero opacity flash or mismatch
+    if (document.getElementById('root')?.dataset?.ssr === 'true') return true;
     return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   });
 
