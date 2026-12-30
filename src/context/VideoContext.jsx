@@ -1,13 +1,22 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  convexApi,
+  getConvexClient,
+  isAuthErrorMessage,
+  isConvexConfigured,
+  readStoredSessionToken,
+  writeStoredSessionToken,
+} from '../lib/convexClient';
 import { sortVideos } from '../utils/videoHelpers';
 
 const VideoContext = createContext(null);
 
 /**
- * Video & Admin Session Context.
- * - Public visitors read videos safely from GET /api/videos without logging in.
- * - NO localStorage admin fallback exists: all administrative mutations require
- *   a verified server-side HttpOnly session cookie with appropriate RBAC role.
+ * Video & Admin Session Context backed by Convex DB.
+ * - Public visitors read videos safely via Convex query `videos:list` without logging in.
+ * - All administrative mutations verify a server-side SHA-256-hashed session token
+ *   stored in Convex's `sessions` table with strict RBAC (`super_admin` / `editor`).
+ * - SSR-safe: skips network calls during Vite `renderToString` prerendering.
  */
 export function VideoProvider({ children }) {
   const [videos, setVideos] = useState([]);
@@ -18,39 +27,36 @@ export function VideoProvider({ children }) {
   const [adminUser, setAdminUser] = useState(null);
 
   const checkHealthAndLoad = useCallback(async () => {
+    const client = getConvexClient();
+    if (!client || !isConvexConfigured) {
+      setServerOnline(false);
+      setAuthConfigured(false);
+      setAdminUser(null);
+      setVideos([]);
+      setAuthChecked(true);
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
     try {
-      const healthRes = await fetch('/api/health', {
-        cache: 'no-store',
-        credentials: 'same-origin',
-      });
-      const contentType = (healthRes.headers.get('content-type') || '').toLowerCase();
-      if (!healthRes.ok || !contentType.includes('application/json')) {
-        throw new Error('API server unavailable');
-      }
-
-      const health = await healthRes.json();
-      setServerOnline(true);
-      setAuthConfigured(Boolean(health.authConfigured));
-
+      const sessionToken = readStoredSessionToken() || undefined;
       const [videosRes, meRes] = await Promise.all([
-        fetch('/api/videos', { cache: 'no-store', credentials: 'same-origin' }),
-        fetch('/api/admin/me', { cache: 'no-store', credentials: 'same-origin' }),
+        client.query(convexApi.videos.list, {}),
+        client.query(convexApi.auth.me, { sessionToken }),
       ]);
 
-      if (videosRes.ok) {
-        const data = await videosRes.json();
-        setVideos(sortVideos(Array.isArray(data.videos) ? data.videos : []));
-      }
+      setServerOnline(true);
+      setVideos(sortVideos(Array.isArray(videosRes?.videos) ? videosRes.videos : []));
+      setAuthConfigured(Boolean(meRes?.authConfigured));
 
-      if (meRes.ok) {
-        const me = await meRes.json();
-        setAdminUser(me.authenticated && me.user ? me.user : null);
+      if (meRes?.authenticated && meRes?.user) {
+        setAdminUser(meRes.user);
       } else {
+        if (sessionToken) writeStoredSessionToken(null);
         setAdminUser(null);
       }
     } catch {
-      // Server offline: public site stays accessible read-only with no admin access.
       setServerOnline(false);
       setAuthConfigured(false);
       setAdminUser(null);
@@ -65,116 +71,162 @@ export function VideoProvider({ children }) {
     checkHealthAndLoad();
   }, [checkHealthAndLoad]);
 
-  const loginAdmin = useCallback(async (email, password) => {
-    const res = await fetch('/api/admin/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'same-origin',
-      body: JSON.stringify({ email, password }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      throw new Error(data.error || 'Sign-in failed.');
-    }
-    setAdminUser(data.user || null);
-    setAuthConfigured(true);
-    setServerOnline(true);
-    setAuthChecked(true);
-    return data.user;
-  }, []);
-
-  const logoutAdmin = useCallback(async () => {
-    try {
-      await fetch('/api/admin/logout', {
-        method: 'POST',
-        credentials: 'same-origin',
-      });
-    } finally {
+  const handleAuthFailure = useCallback((err) => {
+    if (isAuthErrorMessage(err?.message)) {
+      writeStoredSessionToken(null);
       setAdminUser(null);
     }
   }, []);
 
-  const handleUnauthorized = useCallback((res) => {
-    if (res.status === 401) {
+  const loginAdmin = useCallback(async (email, password) => {
+    const client = getConvexClient();
+    if (!client) {
+      throw new Error('Convex backend URL (VITE_CONVEX_URL) is not configured.');
+    }
+    const res = await client.action(convexApi.authActions.login, { email, password });
+    if (!res?.sessionToken || !res?.user) {
+      throw new Error('Sign-in failed.');
+    }
+    writeStoredSessionToken(res.sessionToken);
+    setAdminUser(res.user);
+    setAuthConfigured(true);
+    setServerOnline(true);
+    setAuthChecked(true);
+    return res.user;
+  }, []);
+
+  const logoutAdmin = useCallback(async () => {
+    const client = getConvexClient();
+    const sessionToken = readStoredSessionToken() || undefined;
+    try {
+      if (client && sessionToken) {
+        await client.mutation(convexApi.auth.logout, { sessionToken });
+      }
+    } catch {
+      // Clear local session regardless of network hiccup
+    } finally {
+      writeStoredSessionToken(null);
       setAdminUser(null);
     }
   }, []);
 
   const addVideo = useCallback(
     async (payload) => {
-      const res = await fetch('/api/videos', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'same-origin',
-        body: JSON.stringify(payload),
-      });
-      handleUnauthorized(res);
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data.error || 'Could not add video.');
+      const client = getConvexClient();
+      if (!client) throw new Error('Convex backend is not configured.');
+      const sessionToken = readStoredSessionToken() || undefined;
+      try {
+        const res = await client.mutation(convexApi.videos.create, {
+          sessionToken,
+          title: payload.title,
+          description: payload.description || '',
+          section: payload.section,
+          sourceType: payload.sourceType,
+          videoUrl: payload.videoStorageId ? undefined : payload.videoUrl || undefined,
+          thumbnailUrl: payload.thumbnailStorageId
+            ? undefined
+            : payload.thumbnailUrl || undefined,
+          videoStorageId: payload.videoStorageId || undefined,
+          thumbnailStorageId: payload.thumbnailStorageId || undefined,
+          featured: Boolean(payload.featured),
+          sortOrder: Number(payload.sortOrder) || 0,
+        });
+        setVideos((prev) => sortVideos([...prev, res.video]));
+        return res.video;
+      } catch (err) {
+        handleAuthFailure(err);
+        throw new Error(err?.message || 'Could not add video.');
       }
-      setVideos((prev) => sortVideos([...prev, data.video]));
-      return data.video;
     },
-    [handleUnauthorized]
+    [handleAuthFailure]
   );
 
   const updateVideo = useCallback(
     async (id, payload) => {
-      const res = await fetch(`/api/videos/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'same-origin',
-        body: JSON.stringify(payload),
-      });
-      handleUnauthorized(res);
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data.error || 'Could not update video.');
+      const client = getConvexClient();
+      if (!client) throw new Error('Convex backend is not configured.');
+      const sessionToken = readStoredSessionToken() || undefined;
+      try {
+        const res = await client.mutation(convexApi.videos.update, {
+          sessionToken,
+          id,
+          title: payload.title,
+          description: payload.description || '',
+          section: payload.section,
+          sourceType: payload.sourceType,
+          videoUrl: payload.videoStorageId ? undefined : payload.videoUrl || undefined,
+          thumbnailUrl: payload.thumbnailStorageId
+            ? undefined
+            : payload.thumbnailUrl || undefined,
+          videoStorageId: payload.videoStorageId || undefined,
+          thumbnailStorageId: payload.thumbnailStorageId || undefined,
+          featured: Boolean(payload.featured),
+          sortOrder: Number(payload.sortOrder) || 0,
+        });
+        setVideos((prev) => sortVideos(prev.map((v) => (v.id === id ? res.video : v))));
+        return res.video;
+      } catch (err) {
+        handleAuthFailure(err);
+        throw new Error(err?.message || 'Could not update video.');
       }
-      setVideos((prev) => sortVideos(prev.map((v) => (v.id === id ? data.video : v))));
-      return data.video;
     },
-    [handleUnauthorized]
+    [handleAuthFailure]
   );
 
   const deleteVideo = useCallback(
     async (id) => {
-      const res = await fetch(`/api/videos/${id}`, {
-        method: 'DELETE',
-        credentials: 'same-origin',
-      });
-      handleUnauthorized(res);
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data.error || 'Could not delete video.');
+      const client = getConvexClient();
+      if (!client) throw new Error('Convex backend is not configured.');
+      const sessionToken = readStoredSessionToken() || undefined;
+      try {
+        await client.mutation(convexApi.videos.remove, { sessionToken, id });
+        setVideos((prev) => prev.filter((v) => v.id !== id));
+        return true;
+      } catch (err) {
+        handleAuthFailure(err);
+        throw new Error(err?.message || 'Could not delete video.');
       }
-      setVideos((prev) => prev.filter((v) => v.id !== id));
-      return true;
     },
-    [handleUnauthorized]
+    [handleAuthFailure]
   );
 
   const uploadMediaFile = useCallback(
     async (file, kind = 'video') => {
-      const endpoint = kind === 'thumbnail' ? '/api/videos/upload-thumbnail' : '/api/videos/upload';
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': file.type || (kind === 'thumbnail' ? 'image/jpeg' : 'video/mp4'),
-          'X-File-Name': encodeURIComponent(file.name),
-        },
-        credentials: 'same-origin',
-        body: file,
-      });
-      handleUnauthorized(res);
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data.error || 'Upload failed.');
+      const client = getConvexClient();
+      if (!client) throw new Error('Convex backend is not configured.');
+      const sessionToken = readStoredSessionToken() || undefined;
+      const maxBytes = kind === 'thumbnail' ? 5 * 1024 * 1024 : 50 * 1024 * 1024;
+      if (file.size > maxBytes) {
+        throw new Error(
+          `File exceeds maximum allowed size (${Math.round(maxBytes / 1024 / 1024)} MB).`
+        );
       }
-      return data.url;
+
+      try {
+        const { uploadUrl } = await client.mutation(convexApi.videos.generateUploadUrl, {
+          sessionToken,
+        });
+        const uploadRes = await fetch(uploadUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': file.type || (kind === 'thumbnail' ? 'image/jpeg' : 'video/mp4'),
+          },
+          body: file,
+        });
+        if (!uploadRes.ok) {
+          throw new Error('File upload failed.');
+        }
+        const { storageId } = await uploadRes.json();
+        return {
+          storageId,
+          previewUrl: URL.createObjectURL(file),
+        };
+      } catch (err) {
+        handleAuthFailure(err);
+        throw new Error(err?.message || 'Upload failed.');
+      }
     },
-    [handleUnauthorized]
+    [handleAuthFailure]
   );
 
   const getVideosBySection = useCallback(
@@ -187,6 +239,7 @@ export function VideoProvider({ children }) {
       videos,
       loading,
       serverOnline,
+      convexConfigured: isConvexConfigured,
       authConfigured,
       authChecked,
       adminUser,

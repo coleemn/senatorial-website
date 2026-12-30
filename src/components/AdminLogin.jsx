@@ -12,7 +12,14 @@ import { useVideos } from '../context/VideoContext';
 import { candidate } from '../data/campaignData';
 
 export default function AdminLogin({ onSuccess, onBackToSite }) {
-  const { serverOnline, authConfigured, authChecked, loginAdmin, refreshVideos } = useVideos();
+  const {
+    serverOnline,
+    convexConfigured,
+    authConfigured,
+    authChecked,
+    loginAdmin,
+    refreshVideos,
+  } = useVideos();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -74,8 +81,18 @@ export default function AdminLogin({ onSuccess, onBackToSite }) {
             <ShieldAlert size={36} className="admin-auth-card__icon" aria-hidden="true" />
             <h2>Authentication Server Offline</h2>
             <p>
-              The private admin dashboard requires the secure backend API server. Start it with{' '}
-              <code>npm run server</code> (or <code>npm start</code> in production) and try again.
+              {convexConfigured ? (
+                <>
+                  Could not connect to the Convex backend. Run <code>npx convex dev</code> locally
+                  (or check your deployed Convex service) and try again.
+                </>
+              ) : (
+                <>
+                  The Convex backend URL (<code>VITE_CONVEX_URL</code>) is not configured yet. Run{' '}
+                  <code>npx convex dev</code> and add <code>VITE_CONVEX_URL</code> to your
+                  environment variables.
+                </>
+              )}
             </p>
             <button type="button" className="btn btn--forest" onClick={refreshVideos}>
               <RefreshCw size={16} aria-hidden="true" />
@@ -88,9 +105,11 @@ export default function AdminLogin({ onSuccess, onBackToSite }) {
             <h2>No Administrator Account Configured</h2>
             <p>
               Public registration is disabled. Create an authorized administrator account manually
-              from the server terminal using:
+              from your terminal using:
             </p>
-            <code className="admin-cli-snippet">npm run create-admin</code>
+            <code className="admin-cli-snippet">
+              npx convex run authActions:createAdmin
+            </code>
             <button type="button" className="btn btn--outline-dark" onClick={refreshVideos}>
               <RefreshCw size={16} aria-hidden="true" />
               <span>Check Again</span>

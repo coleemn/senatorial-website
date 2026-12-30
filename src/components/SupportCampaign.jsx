@@ -11,6 +11,11 @@ import {
   XCircle,
 } from 'lucide-react';
 import Reveal from './Reveal';
+import {
+  convexApi,
+  getConvexClient,
+  isConvexConfigured,
+} from '../lib/convexClient';
 
 const PRESET_AMOUNTS = [100, 500, 1000, 2500, 5000];
 const MAX_POLL_ATTEMPTS = 30;
@@ -56,20 +61,28 @@ export default function SupportCampaign() {
   useEffect(() => {
     let active = true;
     (async () => {
-      try {
-        const res = await fetch('/api/mpesa/config', { cache: 'no-store' });
-        const contentType = (res.headers.get('content-type') || '').toLowerCase();
-        if (!res.ok || !contentType.includes('application/json')) {
-          throw new Error('Backend unavailable');
-        }
-        const data = await res.json();
+      const client = getConvexClient();
+      if (!client || !isConvexConfigured) {
         if (active) {
           setConfig({
             loading: false,
-            serverAvailable: Boolean(data.serverAvailable),
-            configured: Boolean(data.configured),
-            environment: data.environment || 'sandbox',
-            missingKeys: Array.isArray(data.missingKeys) ? data.missingKeys : [],
+            serverAvailable: false,
+            configured: false,
+            environment: 'sandbox',
+            missingKeys: [],
+          });
+        }
+        return;
+      }
+      try {
+        const data = await client.action(convexApi.mpesaActions.getConfig, {});
+        if (active) {
+          setConfig({
+            loading: false,
+            serverAvailable: Boolean(data?.serverAvailable),
+            configured: Boolean(data?.configured),
+            environment: data?.environment || 'sandbox',
+            missingKeys: Array.isArray(data?.missingKeys) ? data.missingKeys : [],
           });
         }
       } catch {
@@ -94,13 +107,14 @@ export default function SupportCampaign() {
   const pollStatus = async (checkoutRequestId) => {
     pollAttemptsRef.current += 1;
     try {
-      const res = await fetch(`/api/mpesa/status/${encodeURIComponent(checkoutRequestId)}`, {
-        cache: 'no-store',
+      const client = getConvexClient();
+      if (!client) throw new Error('Convex unavailable');
+      const data = await client.query(convexApi.mpesa.getPublicStatus, {
+        checkoutRequestId,
       });
-      if (!res.ok) {
+      if (!data) {
         throw new Error('Unable to verify status');
       }
-      const data = await res.json();
 
       if (data.status === 'COMPLETED' && data.verifiedByCallback) {
         setTxState('completed');
@@ -185,21 +199,18 @@ export default function SupportCampaign() {
     setTxDetails(null);
 
     try {
-      const res = await fetch('/api/mpesa/stkpush', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          phone: normalizedPhone,
-          amount: parsedAmount,
-          supporterName: supporterName.trim(),
-          note: note.trim(),
-        }),
+      const client = getConvexClient();
+      if (!client) throw new Error('Convex backend is not configured.');
+      const data = await client.action(convexApi.mpesaActions.initiateStkPush, {
+        phone: normalizedPhone,
+        amount: parsedAmount,
+        supporterName: supporterName.trim(),
+        note: note.trim(),
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.checkoutRequestId) {
+      if (!data?.checkoutRequestId) {
         setTxState('failed');
         setTxDetails({
-          resultDesc: data.error || 'Could not send M-Pesa prompt. Please try again.',
+          resultDesc: 'Could not send M-Pesa prompt. Please try again.',
           amount: parsedAmount,
         });
         return;
@@ -220,10 +231,13 @@ export default function SupportCampaign() {
         () => pollStatus(data.checkoutRequestId),
         POLL_INTERVAL_MS
       );
-    } catch {
+    } catch (err) {
       setTxState('failed');
       setTxDetails({
-        resultDesc: 'Could not reach the payment server. Please check your connection and try again.',
+        resultDesc:
+          err?.message ||
+          'Could not reach the payment server. Please check your connection and try again.',
+        amount: parsedAmount,
       });
     }
   };

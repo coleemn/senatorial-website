@@ -21,6 +21,11 @@ import {
 } from 'lucide-react';
 import { useVideos } from '../context/VideoContext';
 import {
+  convexApi,
+  getConvexClient,
+  readStoredSessionToken,
+} from '../lib/convexClient';
+import {
   extractYouTubeId,
   getSectionLabel,
   getYouTubeThumbnail,
@@ -35,6 +40,8 @@ const EMPTY_FORM = {
   sourceType: 'youtube',
   videoUrl: '',
   thumbnailUrl: '',
+  videoStorageId: null,
+  thumbnailStorageId: null,
   featured: false,
   sortOrder: 0,
 };
@@ -81,18 +88,19 @@ export default function AdminDashboard({ onClose, onLoggedOut }) {
 
   const loadContributions = useCallback(async () => {
     if (!isSuperAdmin) return;
+    const client = getConvexClient();
+    if (!client) return;
     setContribData((prev) => ({ ...prev, loading: true, error: '' }));
     try {
-      const res = await fetch('/api/admin/contributions', {
-        credentials: 'same-origin',
-        cache: 'no-store',
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || 'Could not load contribution records.');
+      const sessionToken = readStoredSessionToken() || undefined;
+      const [mpesa, txRes] = await Promise.all([
+        client.action(convexApi.mpesaActions.getConfig, {}),
+        client.query(convexApi.mpesa.listTransactions, { sessionToken }),
+      ]);
       setContribData({
         loading: false,
-        mpesa: data.mpesa,
-        transactions: Array.isArray(data.transactions) ? data.transactions : [],
+        mpesa,
+        transactions: Array.isArray(txRes?.transactions) ? txRes.transactions : [],
         error: '',
       });
     } catch (err) {
@@ -107,17 +115,15 @@ export default function AdminDashboard({ onClose, onLoggedOut }) {
 
   const loadUsers = useCallback(async () => {
     if (!isSuperAdmin) return;
+    const client = getConvexClient();
+    if (!client) return;
     setUsersData((prev) => ({ ...prev, loading: true, error: '' }));
     try {
-      const res = await fetch('/api/admin/users', {
-        credentials: 'same-origin',
-        cache: 'no-store',
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || 'Could not load administrator list.');
+      const sessionToken = readStoredSessionToken() || undefined;
+      const data = await client.query(convexApi.auth.listAdmins, { sessionToken });
       setUsersData({
         loading: false,
-        users: Array.isArray(data.users) ? data.users : [],
+        users: Array.isArray(data?.users) ? data.users : [],
         error: '',
       });
     } catch (err) {
@@ -135,16 +141,16 @@ export default function AdminDashboard({ onClose, onLoggedOut }) {
   }, [activeTab, isSuperAdmin, loadContributions, loadUsers]);
 
   const handleToggleUserStatus = async (targetUser) => {
+    const client = getConvexClient();
+    if (!client) return;
     setUsersData((prev) => ({ ...prev, error: '' }));
     try {
-      const res = await fetch(`/api/admin/users/${targetUser.id}/status`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'same-origin',
-        body: JSON.stringify({ active: !targetUser.active }),
+      const sessionToken = readStoredSessionToken() || undefined;
+      await client.mutation(convexApi.auth.setAdminActive, {
+        sessionToken,
+        targetId: targetUser.id,
+        active: !targetUser.active,
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || 'Could not update administrator status.');
       loadUsers();
     } catch (err) {
       setUsersData((prev) => ({ ...prev, error: err.message }));
@@ -183,6 +189,8 @@ export default function AdminDashboard({ onClose, onLoggedOut }) {
       sourceType: video.sourceType || 'youtube',
       videoUrl: video.videoUrl || '',
       thumbnailUrl: video.thumbnailUrl || '',
+      videoStorageId: video.videoStorageId || null,
+      thumbnailStorageId: video.thumbnailStorageId || null,
       featured: Boolean(video.featured),
       sortOrder: Number(video.sortOrder) || 0,
     });
@@ -196,8 +204,13 @@ export default function AdminDashboard({ onClose, onLoggedOut }) {
     setFeedback(null);
     setUploadingVideo(true);
     try {
-      const url = await uploadMediaFile(file, 'video');
-      setForm((prev) => ({ ...prev, sourceType: 'upload', videoUrl: url }));
+      const { storageId, previewUrl } = await uploadMediaFile(file, 'video');
+      setForm((prev) => ({
+        ...prev,
+        sourceType: 'upload',
+        videoStorageId: storageId,
+        videoUrl: previewUrl,
+      }));
       setFeedback({ type: 'success', message: `Video uploaded: ${file.name}` });
     } catch (err) {
       setFeedback({ type: 'error', message: err.message || 'Video upload failed.' });
@@ -213,8 +226,12 @@ export default function AdminDashboard({ onClose, onLoggedOut }) {
     setFeedback(null);
     setUploadingThumb(true);
     try {
-      const url = await uploadMediaFile(file, 'thumbnail');
-      setForm((prev) => ({ ...prev, thumbnailUrl: url }));
+      const { storageId, previewUrl } = await uploadMediaFile(file, 'thumbnail');
+      setForm((prev) => ({
+        ...prev,
+        thumbnailStorageId: storageId,
+        thumbnailUrl: previewUrl,
+      }));
       setFeedback({ type: 'success', message: `Thumbnail uploaded: ${file.name}` });
     } catch (err) {
       setFeedback({ type: 'error', message: err.message || 'Thumbnail upload failed.' });
@@ -242,7 +259,7 @@ export default function AdminDashboard({ onClose, onLoggedOut }) {
       return;
     }
 
-    if (form.sourceType === 'upload' && !form.videoUrl.trim()) {
+    if (form.sourceType === 'upload' && !form.videoStorageId && !form.videoUrl.trim()) {
       setFeedback({
         type: 'error',
         message: 'Please upload a video file first or switch to YouTube Link.',
@@ -828,7 +845,7 @@ export default function AdminDashboard({ onClose, onLoggedOut }) {
                 <strong>Manual Account Creation Only</strong>
                 <p>
                   Public registration is disabled. To add a new administrator account, run{' '}
-                  <code>npm run create-admin</code> directly from the server terminal.
+                  <code>npx convex run authActions:createAdmin</code> from your terminal.
                 </p>
               </div>
             </div>
