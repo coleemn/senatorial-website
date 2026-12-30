@@ -4,7 +4,7 @@ import DcpLogo from './DcpLogo';
 import SocialIcon from './SocialIcon';
 import { candidate, contactInfo, navigationLinks } from '../data/campaignData';
 
-export default function Footer({ onOpenAdmin }) {
+export default function Footer({ onOpenAdmin, onOpenVolunteer }) {
   const year = new Date().getFullYear();
 
   const scrollToTop = () => {
@@ -73,6 +73,19 @@ export default function Footer({ onOpenAdmin }) {
                   <a href={link.href}>{link.label}</a>
                 </li>
               ))}
+              <li>
+                <a
+                  href="/volunteer"
+                  onClick={(e) => {
+                    if (onOpenVolunteer) {
+                      e.preventDefault();
+                      onOpenVolunteer();
+                    }
+                  }}
+                >
+                  Volunteer With Us
+                </a>
+              </li>
               <li>
                 <a href="#download-manifesto">Manifesto PDF</a>
               </li>

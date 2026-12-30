@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Database,
   Edit3,
+  Eye,
   Film,
   Info,
   Loader2,
@@ -16,7 +17,9 @@ import {
   Star,
   Trash2,
   Upload,
+  UserCheck,
   Users,
+  X,
   Youtube,
 } from 'lucide-react';
 import { useVideos } from '../context/VideoContext';
@@ -32,6 +35,7 @@ import {
   VIDEO_SECTIONS,
 } from '../utils/videoHelpers';
 import { candidate } from '../data/campaignData';
+import { VOLUNTEER_STATUSES } from '../data/volunteerOptions';
 
 const EMPTY_FORM = {
   title: '',
@@ -86,6 +90,15 @@ export default function AdminDashboard({ onClose, onLoggedOut }) {
     error: '',
   });
 
+  const [volunteersData, setVolunteersData] = useState({
+    loading: false,
+    volunteers: [],
+    error: '',
+    statusFilter: 'all',
+    selected: null,
+    updatingId: null,
+  });
+
   const loadContributions = useCallback(async () => {
     if (!isSuperAdmin) return;
     const client = getConvexClient();
@@ -135,10 +148,75 @@ export default function AdminDashboard({ onClose, onLoggedOut }) {
     }
   }, [isSuperAdmin]);
 
+  const loadVolunteers = useCallback(async () => {
+    if (!isSuperAdmin) return;
+    const client = getConvexClient();
+    if (!client) return;
+    setVolunteersData((prev) => ({ ...prev, loading: true, error: '' }));
+    try {
+      const sessionToken = readStoredSessionToken() || undefined;
+      const data = await client.query(convexApi.volunteers.list, { sessionToken });
+      const list = Array.isArray(data?.volunteers) ? data.volunteers : [];
+      setVolunteersData((prev) => ({
+        ...prev,
+        loading: false,
+        volunteers: list,
+        error: '',
+        selected: prev.selected
+          ? list.find((item) => item.id === prev.selected.id) || null
+          : null,
+      }));
+    } catch (err) {
+      setVolunteersData((prev) => ({
+        ...prev,
+        loading: false,
+        volunteers: [],
+        error: err.message || 'Could not load volunteer applications.',
+      }));
+    }
+  }, [isSuperAdmin]);
+
+  const handleVolunteerStatusChange = async (volunteerId, nextStatus) => {
+    const client = getConvexClient();
+    if (!client) return;
+    setVolunteersData((prev) => ({ ...prev, updatingId: volunteerId, error: '' }));
+    try {
+      const sessionToken = readStoredSessionToken() || undefined;
+      const res = await client.mutation(convexApi.volunteers.updateStatus, {
+        sessionToken,
+        id: volunteerId,
+        status: nextStatus,
+      });
+      setVolunteersData((prev) => {
+        const updatedList = prev.volunteers.map((item) =>
+          item.id === volunteerId
+            ? { ...item, status: res.status, updatedAt: res.updatedAt }
+            : item
+        );
+        return {
+          ...prev,
+          volunteers: updatedList,
+          updatingId: null,
+          selected:
+            prev.selected && prev.selected.id === volunteerId
+              ? { ...prev.selected, status: res.status, updatedAt: res.updatedAt }
+              : prev.selected,
+        };
+      });
+    } catch (err) {
+      setVolunteersData((prev) => ({
+        ...prev,
+        updatingId: null,
+        error: err.message || 'Could not update application status.',
+      }));
+    }
+  };
+
   useEffect(() => {
     if (activeTab === 'contributions' && isSuperAdmin) loadContributions();
     if (activeTab === 'admins' && isSuperAdmin) loadUsers();
-  }, [activeTab, isSuperAdmin, loadContributions, loadUsers]);
+    if (activeTab === 'volunteers' && isSuperAdmin) loadVolunteers();
+  }, [activeTab, isSuperAdmin, loadContributions, loadUsers, loadVolunteers]);
 
   const handleToggleUserStatus = async (targetUser) => {
     const client = getConvexClient();
@@ -368,6 +446,17 @@ export default function AdminDashboard({ onClose, onLoggedOut }) {
 
           {isSuperAdmin && (
             <>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'volunteers'}
+                className={`admin-tab ${activeTab === 'volunteers' ? 'admin-tab--active' : ''}`}
+                onClick={() => setActiveTab('volunteers')}
+              >
+                <UserCheck size={16} aria-hidden="true" />
+                <span>Volunteers</span>
+              </button>
+
               <button
                 type="button"
                 role="tab"
@@ -825,6 +914,282 @@ export default function AdminDashboard({ onClose, onLoggedOut }) {
                   </div>
                 )}
               </>
+            )}
+          </section>
+        )}
+
+        {activeTab === 'volunteers' && isSuperAdmin && (
+          <section className="admin-card" aria-labelledby="admin-volunteers-heading">
+            <div className="admin-card__head">
+              <div>
+                <h2 id="admin-volunteers-heading">Volunteer Applications</h2>
+                <p className="field-hint" style={{ marginTop: '4px' }}>
+                  Review registered volunteers and update follow-up statuses. Accessible only to
+                  Super Admins.
+                </p>
+              </div>
+              <div className="admin-vol-toolbar">
+                <select
+                  aria-label="Filter volunteers by status"
+                  className="form-input admin-vol-filter"
+                  value={volunteersData.statusFilter}
+                  onChange={(e) =>
+                    setVolunteersData((prev) => ({ ...prev, statusFilter: e.target.value }))
+                  }
+                >
+                  <option value="all">All Statuses</option>
+                  {VOLUNTEER_STATUSES.map((s) => (
+                    <option key={s.value} value={s.value}>
+                      {s.label}
+                    </option>
+                  ))}
+                </select>
+                <button type="button" className="link-btn" onClick={loadVolunteers}>
+                  <RefreshCw size={14} aria-hidden="true" />
+                  <span>Refresh</span>
+                </button>
+              </div>
+            </div>
+
+            {volunteersData.error && (
+              <div className="tx-banner tx-banner--error" role="alert">
+                <AlertCircle size={18} aria-hidden="true" />
+                <span>{volunteersData.error}</span>
+              </div>
+            )}
+
+            {volunteersData.loading ? (
+              <p>Loading volunteer applications…</p>
+            ) : (
+              (() => {
+                const visibleVolunteers =
+                  volunteersData.statusFilter === 'all'
+                    ? volunteersData.volunteers
+                    : volunteersData.volunteers.filter(
+                        (v) => v.status === volunteersData.statusFilter
+                      );
+
+                if (visibleVolunteers.length === 0) {
+                  return (
+                    <div className="admin-empty">
+                      <UserCheck size={30} aria-hidden="true" />
+                      <p>
+                        {volunteersData.volunteers.length === 0
+                          ? 'No volunteer applications have been submitted yet.'
+                          : 'No applications match the selected status filter.'}
+                      </p>
+                    </div>
+                  );
+                }
+
+                return (
+                  <div className="admin-table-wrap">
+                    <table className="admin-table">
+                      <thead>
+                        <tr>
+                          <th>Full Name</th>
+                          <th>WhatsApp Number</th>
+                          <th>County</th>
+                          <th>Constituency</th>
+                          <th>Sub-County</th>
+                          <th>Ward</th>
+                          <th>Status</th>
+                          <th>Submitted</th>
+                          <th>Details</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {visibleVolunteers.map((vol) => (
+                          <tr key={vol.id}>
+                            <td>
+                              <strong>{vol.fullName}</strong>
+                            </td>
+                            <td>
+                              <a
+                                href={`https://wa.me/${vol.whatsappNumber.replace(/[^\d]/g, '')}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="admin-wa-link"
+                              >
+                                {vol.whatsappNumber}
+                              </a>
+                            </td>
+                            <td>{vol.county}</td>
+                            <td>{vol.constituency}</td>
+                            <td>{vol.subCounty}</td>
+                            <td>{vol.ward}</td>
+                            <td>
+                              <select
+                                aria-label={`Status for ${vol.fullName}`}
+                                className={`form-input admin-status-select vol-status--${vol.status}`}
+                                value={vol.status}
+                                disabled={volunteersData.updatingId === vol.id}
+                                onChange={(e) =>
+                                  handleVolunteerStatusChange(vol.id, e.target.value)
+                                }
+                              >
+                                {VOLUNTEER_STATUSES.map((s) => (
+                                  <option key={s.value} value={s.value}>
+                                    {s.label}
+                                  </option>
+                                ))}
+                              </select>
+                            </td>
+                            <td>{new Date(vol.submittedAt).toLocaleDateString()}</td>
+                            <td>
+                              <button
+                                type="button"
+                                className="link-btn admin-action-btn"
+                                onClick={() =>
+                                  setVolunteersData((prev) => ({ ...prev, selected: vol }))
+                                }
+                              >
+                                <Eye size={14} aria-hidden="true" />
+                                <span>View</span>
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                );
+              })()
+            )}
+
+            {volunteersData.selected && (
+              <div
+                className="admin-modal-backdrop"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="volunteer-detail-title"
+                onClick={(e) => {
+                  if (e.target === e.currentTarget) {
+                    setVolunteersData((prev) => ({ ...prev, selected: null }));
+                  }
+                }}
+              >
+                <div className="admin-modal">
+                  <div className="admin-modal__head">
+                    <div>
+                      <h3 id="volunteer-detail-title">{volunteersData.selected.fullName}</h3>
+                      <p className="field-hint">
+                        Submitted {new Date(volunteersData.selected.submittedAt).toLocaleString()}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="link-btn"
+                      aria-label="Close details"
+                      onClick={() => setVolunteersData((prev) => ({ ...prev, selected: null }))}
+                    >
+                      <X size={16} aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  <div className="admin-modal__body">
+                    <dl className="admin-detail-grid">
+                      <div>
+                        <dt>WhatsApp Number</dt>
+                        <dd>
+                          <a
+                            href={`https://wa.me/${volunteersData.selected.whatsappNumber.replace(
+                              /[^\d]/g,
+                              ''
+                            )}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="admin-wa-link"
+                          >
+                            {volunteersData.selected.whatsappNumber}
+                          </a>
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Email Address</dt>
+                        <dd>{volunteersData.selected.email || 'Not provided'}</dd>
+                      </div>
+                      <div>
+                        <dt>County</dt>
+                        <dd>{volunteersData.selected.county}</dd>
+                      </div>
+                      <div>
+                        <dt>Constituency</dt>
+                        <dd>{volunteersData.selected.constituency}</dd>
+                      </div>
+                      <div>
+                        <dt>Sub-County</dt>
+                        <dd>{volunteersData.selected.subCounty}</dd>
+                      </div>
+                      <div>
+                        <dt>Ward</dt>
+                        <dd>{volunteersData.selected.ward}</dd>
+                      </div>
+                      <div className="admin-detail-full">
+                        <dt>Areas of Interest</dt>
+                        <dd className="admin-tag-row">
+                          {volunteersData.selected.areasOfInterest.map((item) => (
+                            <span key={item} className="admin-source-tag">
+                              {item}
+                            </span>
+                          ))}
+                        </dd>
+                      </div>
+                      {volunteersData.selected.otherInterest && (
+                        <div className="admin-detail-full">
+                          <dt>Other Interest Details</dt>
+                          <dd>{volunteersData.selected.otherInterest}</dd>
+                        </div>
+                      )}
+                      <div className="admin-detail-full">
+                        <dt>Availability</dt>
+                        <dd className="admin-tag-row">
+                          {volunteersData.selected.availability.map((item) => (
+                            <span key={item} className="admin-source-tag">
+                              {item}
+                            </span>
+                          ))}
+                        </dd>
+                      </div>
+                      <div className="admin-detail-full">
+                        <dt>Skills / Previous Volunteering Experience</dt>
+                        <dd>{volunteersData.selected.skills || 'Not provided'}</dd>
+                      </div>
+                      <div className="admin-detail-full">
+                        <dt>Additional Comments</dt>
+                        <dd>{volunteersData.selected.comments || 'Not provided'}</dd>
+                      </div>
+                      <div>
+                        <dt>Consent Given</dt>
+                        <dd>{volunteersData.selected.consent ? 'Yes — agreed to be contacted' : 'No'}</dd>
+                      </div>
+                      <div>
+                        <dt>Application Status</dt>
+                        <dd>
+                          <select
+                            aria-label="Update application status"
+                            className={`form-input admin-status-select vol-status--${volunteersData.selected.status}`}
+                            value={volunteersData.selected.status}
+                            disabled={volunteersData.updatingId === volunteersData.selected.id}
+                            onChange={(e) =>
+                              handleVolunteerStatusChange(
+                                volunteersData.selected.id,
+                                e.target.value
+                              )
+                            }
+                          >
+                            {VOLUNTEER_STATUSES.map((s) => (
+                              <option key={s.value} value={s.value}>
+                                {s.label}
+                              </option>
+                            ))}
+                          </select>
+                        </dd>
+                      </div>
+                    </dl>
+                  </div>
+                </div>
+              </div>
             )}
           </section>
         )}

@@ -14,6 +14,9 @@ export const siteMeta = {
   title: "Robert Mburu Njoroge | Murang'a Senatorial Candidate 2027 — Official Website",
   description:
     "Official website of Robert Mburu Njoroge, Murang'a Senatorial Candidate 2027 (DCP — SKIZA WAKENYA). 20+ years in global development and public health. Explore his profile, priorities, and the Murang'a Transformation Manifesto.",
+  volunteerTitle: "Volunteer With Us | Robert Mburu Njoroge — Murang'a Senate 2027",
+  volunteerDescription:
+    "Be part of the change for Murang'a County. Register your interest in volunteering with the Robert Mburu Njoroge campaign team.",
   adminLoginTitle: 'Admin Sign In | Robert Mburu Njoroge',
   adminDashboardTitle: 'Admin Dashboard | Robert Mburu Njoroge',
 };

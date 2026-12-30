@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import { action, internalAction } from './_generated/server';
 import { internal } from './_generated/api';
 import { v } from 'convex/values';
+import type { Doc } from './_generated/dataModel';
 import { isValidEmail, normalizeEmail, toPublicAdmin } from './authHelpers';
 
 const SESSION_TTL_MS = 1000 * 60 * 60 * 8; // 8 hours
@@ -45,7 +46,14 @@ export const login = action({
     email: v.string(),
     password: v.string(),
   },
-  handler: async (ctx, { email, password }) => {
+  handler: async (
+    ctx,
+    { email, password }
+  ): Promise<{
+    authenticated: true;
+    sessionToken: string;
+    user: ReturnType<typeof toPublicAdmin>;
+  }> => {
     const cleanEmail = normalizeEmail(email);
 
     // Rate limit per email bucket (10 attempts / 15 min) + global login bucket (30 / 15 min)
@@ -75,9 +83,12 @@ export const login = action({
       throw new Error('Email and password are required.');
     }
 
-    const admin = await ctx.runQuery(internal.auth.findActiveAdminByEmail, {
-      email: cleanEmail,
-    });
+    const admin: Doc<'admins'> | null = await ctx.runQuery(
+      internal.auth.findActiveAdminByEmail,
+      {
+        email: cleanEmail,
+      }
+    );
 
     if (!admin || !verifyPassword(password, admin.passwordHash)) {
       throw new Error('Invalid email or password.');
@@ -115,7 +126,10 @@ export const createAdmin = internalAction({
     role: v.union(v.literal('super_admin'), v.literal('editor')),
     password: v.string(),
   },
-  handler: async (ctx, { email, name, role, password }) => {
+  handler: async (
+    ctx,
+    { email, name, role, password }
+  ): Promise<ReturnType<typeof toPublicAdmin>> => {
     const cleanEmail = normalizeEmail(email);
     if (!isValidEmail(cleanEmail)) {
       throw new Error('Please provide a valid email address.');

@@ -16,6 +16,7 @@ import type * as mpesa from "../mpesa.js";
 import type * as mpesaActions from "../mpesaActions.js";
 import type * as rateLimit from "../rateLimit.js";
 import type * as videos from "../videos.js";
+import type * as volunteers from "../volunteers.js";
 
 import type {
   ApiFromModules,
@@ -32,6 +33,7 @@ declare const fullApi: ApiFromModules<{
   mpesaActions: typeof mpesaActions;
   rateLimit: typeof rateLimit;
   videos: typeof videos;
+  volunteers: typeof volunteers;
 }>;
 
 /**

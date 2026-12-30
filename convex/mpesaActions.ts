@@ -255,7 +255,15 @@ export const processCallback = internalAction({
     rawJson: v.string(),
     providedToken: v.string(),
   },
-  handler: async (ctx, { rawJson, providedToken }) => {
+  handler: async (
+    ctx,
+    { rawJson, providedToken }
+  ): Promise<{
+    accepted: boolean;
+    reason?: string;
+    status?: string;
+    duplicate?: boolean;
+  }> => {
     const cfg = getMpesaEnvConfig();
 
     if (cfg.callbackToken && !safeEqual(providedToken || '', cfg.callbackToken)) {

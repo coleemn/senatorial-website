@@ -8,6 +8,7 @@ import {
   Lock,
   ShieldCheck,
   Smartphone,
+  Users,
   XCircle,
 } from 'lucide-react';
 import Reveal from './Reveal';
@@ -29,7 +30,7 @@ function normalizePhoneForDisplay(raw) {
   return null;
 }
 
-export default function SupportCampaign() {
+export default function SupportCampaign({ onOpenVolunteer }) {
   const [config, setConfig] = useState({
     loading: true,
     serverAvailable: false,
@@ -297,6 +298,23 @@ export default function SupportCampaign() {
                   </div>
                 </li>
               </ul>
+
+              <div className="support-volunteer-cta">
+                <p>Prefer to give your time and skills to the grassroots team?</p>
+                <a
+                  href="/volunteer"
+                  className="btn btn--gold"
+                  onClick={(e) => {
+                    if (onOpenVolunteer) {
+                      e.preventDefault();
+                      onOpenVolunteer();
+                    }
+                  }}
+                >
+                  <Users size={17} aria-hidden="true" />
+                  <span>Volunteer With Us</span>
+                </a>
+              </div>
             </div>
           </Reveal>
 

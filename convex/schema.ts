@@ -71,4 +71,31 @@ export default defineSchema({
     accessToken: v.string(),
     expiresAt: v.number(),
   }).index('by_env', ['env']),
+
+  volunteers: defineTable({
+    fullName: v.string(),
+    whatsappNumber: v.string(),
+    email: v.optional(v.string()),
+    county: v.string(),
+    constituency: v.string(),
+    subCounty: v.string(),
+    ward: v.string(),
+    areasOfInterest: v.array(v.string()),
+    otherInterest: v.optional(v.string()),
+    availability: v.array(v.string()),
+    skills: v.optional(v.string()),
+    comments: v.optional(v.string()),
+    consent: v.boolean(),
+    status: v.union(
+      v.literal('new'),
+      v.literal('contacted'),
+      v.literal('approved'),
+      v.literal('declined')
+    ),
+    submittedAt: v.string(),
+    updatedAt: v.string(),
+  })
+    .index('by_whatsappNumber', ['whatsappNumber'])
+    .index('by_status', ['status'])
+    .index('by_county', ['county']),
 });

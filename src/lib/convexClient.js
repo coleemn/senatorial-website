@@ -51,6 +51,11 @@ export const convexApi = {
     getConfig: makeFunctionReference('mpesaActions:getConfig'),
     initiateStkPush: makeFunctionReference('mpesaActions:initiateStkPush'),
   },
+  volunteers: {
+    submit: makeFunctionReference('volunteers:submit'),
+    list: makeFunctionReference('volunteers:list'),
+    updateStatus: makeFunctionReference('volunteers:updateStatus'),
+  },
 };
 
 export const SESSION_STORAGE_KEY = 'rmn_admin_session_token';

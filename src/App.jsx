@@ -15,6 +15,7 @@ import Footer from './components/Footer';
 import WhatsAppButton from './components/WhatsAppButton';
 import AdminDashboard from './components/AdminDashboard';
 import AdminLogin from './components/AdminLogin';
+import VolunteerPage from './components/VolunteerPage';
 import { VideoProvider, useVideos } from './context/VideoContext';
 import { siteMeta } from './data/campaignData';
 
@@ -29,12 +30,15 @@ function getCurrentRoute() {
   if (path === '/admin' || path.startsWith('/admin/') || hash === '#admin') {
     return 'admin';
   }
+  if (path === '/volunteer' || path === '/volunteer/' || hash === '#volunteer') {
+    return 'volunteer';
+  }
   return 'public';
 }
 
-function AppRoutes() {
+function AppRoutes({ initialRoute }) {
   const { adminAuthenticated, authChecked } = useVideos();
-  const [route, setRoute] = useState(getCurrentRoute);
+  const [route, setRoute] = useState(() => initialRoute || getCurrentRoute());
 
   const navigate = (nextPath, replace = false) => {
     if (replace) {
@@ -56,9 +60,10 @@ function AppRoutes() {
     };
   }, []);
 
-  // Dynamically keep page title, robots directive, and canonical tag accurate per route
+  // Dynamically keep page title, description, robots directive, and canonical tag accurate per route
   useEffect(() => {
     const robotsMeta = document.querySelector('meta[name="robots"]');
+    const descMeta = document.querySelector('meta[name="description"]');
     const canonicalLink = document.querySelector('link[rel="canonical"]');
 
     if (route === 'admin-login') {
@@ -69,8 +74,14 @@ function AppRoutes() {
       document.title = siteMeta.adminDashboardTitle;
       if (robotsMeta) robotsMeta.setAttribute('content', 'noindex, nofollow, noarchive');
       if (canonicalLink) canonicalLink.setAttribute('href', `${siteMeta.canonicalOrigin}/admin`);
+    } else if (route === 'volunteer') {
+      document.title = siteMeta.volunteerTitle;
+      if (descMeta) descMeta.setAttribute('content', siteMeta.volunteerDescription);
+      if (robotsMeta) robotsMeta.setAttribute('content', 'index, follow, max-image-preview:large');
+      if (canonicalLink) canonicalLink.setAttribute('href', `${siteMeta.canonicalOrigin}/volunteer`);
     } else {
       document.title = siteMeta.title;
+      if (descMeta) descMeta.setAttribute('content', siteMeta.description);
       if (robotsMeta) robotsMeta.setAttribute('content', 'index, follow, max-image-preview:large');
       if (canonicalLink) canonicalLink.setAttribute('href', siteMeta.canonicalUrl);
     }
@@ -122,6 +133,10 @@ function AppRoutes() {
     );
   }
 
+  if (route === 'volunteer') {
+    return <VolunteerPage onBackToHome={() => navigate('/')} />;
+  }
+
   return (
     <>
       <Navbar />
@@ -133,20 +148,23 @@ function AppRoutes() {
         <Priorities />
         <DownloadManifesto />
         <Updates />
-        <SupportCampaign />
+        <SupportCampaign onOpenVolunteer={() => navigate('/volunteer')} />
         <FaqSection />
         <Contact />
       </main>
-      <Footer onOpenAdmin={() => navigate('/admin/login')} />
+      <Footer
+        onOpenAdmin={() => navigate('/admin/login')}
+        onOpenVolunteer={() => navigate('/volunteer')}
+      />
       <WhatsAppButton />
     </>
   );
 }
 
-export default function App() {
+export default function App({ initialRoute }) {
   return (
     <VideoProvider>
-      <AppRoutes />
+      <AppRoutes initialRoute={initialRoute} />
     </VideoProvider>
   );
 }

@@ -35,6 +35,7 @@ function reactSsrPrerenderPlugin() {
       const rootDir = process.cwd();
       const distDir = path.resolve(rootDir, 'dist');
       const indexPath = path.join(distDir, 'index.html');
+      const volunteerPath = path.join(distDir, 'volunteer.html');
       const adminPath = path.join(distDir, 'admin.html');
       const ssrOutDir = path.resolve(rootDir, '.ssr-tmp');
 
@@ -54,7 +55,7 @@ function reactSsrPrerenderPlugin() {
         );
       fs.writeFileSync(adminPath, adminHtml, 'utf8');
 
-      // 2. Build SSR entry and render the exact styled React tree
+      // 2. Build SSR entry and render the exact styled React trees for `/` and `/volunteer`
       try {
         await viteBuild({
           configFile: false,
@@ -76,14 +77,60 @@ function reactSsrPrerenderPlugin() {
         const entryPath = path.join(ssrOutDir, 'entry-server.mjs');
         const entryUrl = `${pathToFileURL(entryPath).href}?t=${Date.now()}`;
         const { render } = await import(entryUrl);
-        const appHtml = render();
 
-        const prerenderedHtml = templateHtml.replace(
+        // Homepage SSR (metadata preserved verbatim from index.html)
+        const homeHtml = render('public');
+        const prerenderedHome = templateHtml.replace(
           '<div id="root"></div>',
-          `<div id="root" data-ssr="true">${appHtml}</div>`
+          `<div id="root" data-ssr="true">${homeHtml}</div>`
         );
+        fs.writeFileSync(indexPath, prerenderedHome, 'utf8');
 
-        fs.writeFileSync(indexPath, prerenderedHtml, 'utf8');
+        // /volunteer SSR with dedicated title, description, canonical, and OG/Twitter metadata
+        const volTitle = "Volunteer With Us | Robert Mburu Njoroge — Murang'a Senate 2027";
+        const volDesc =
+          "Be part of the change for Murang'a County. Register your interest in volunteering with the Robert Mburu Njoroge campaign team.";
+        const volUrl = 'https://www.mburunjoroge.live/volunteer';
+        const volunteerHtml = render('volunteer');
+        const prerenderedVolunteer = templateHtml
+          .replace(/<title>.*?<\/title>/, `<title>${volTitle}</title>`)
+          .replace(
+            /<meta\s+name="description"\s+content="[^"]*"\s*\/>/,
+            `<meta name="description" content="${volDesc}" />`
+          )
+          .replace(
+            /<link\s+rel="canonical"\s+href="[^"]*"\s*\/>/,
+            `<link rel="canonical" href="${volUrl}" />`
+          )
+          .replace(
+            /<meta\s+property="og:url"\s+content="[^"]*"\s*\/>/,
+            `<meta property="og:url" content="${volUrl}" />`
+          )
+          .replace(
+            /<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/,
+            `<meta property="og:title" content="${volTitle}" />`
+          )
+          .replace(
+            /<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/,
+            `<meta property="og:description" content="${volDesc}" />`
+          )
+          .replace(
+            /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/>/,
+            `<meta name="twitter:title" content="${volTitle}" />`
+          )
+          .replace(
+            /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/,
+            `<meta name="twitter:description" content="${volDesc}" />`
+          )
+          .replace(
+            /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
+            ''
+          )
+          .replace(
+            '<div id="root"></div>',
+            `<div id="root" data-ssr="true">${volunteerHtml}</div>`
+          );
+        fs.writeFileSync(volunteerPath, prerenderedVolunteer, 'utf8');
       } finally {
         fs.rmSync(ssrOutDir, { recursive: true, force: true });
       }
